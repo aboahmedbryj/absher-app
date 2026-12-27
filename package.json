@@ -1,0 +1,9 @@
+{
+  "name": "absher-super-app",
+  "version": "1.0.0",
+  "description": "تطبيق أبشر للخدمات والنقل التشاركي - Faradoramastech",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

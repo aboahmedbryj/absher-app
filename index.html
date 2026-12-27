@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تطبيق أبشر - Faradoramastech</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: linear-gradient(135deg, #cbd5e1 0%, #94a3b8 100%); margin: 0; display: flex; justify-content: center; color: #1e293b; }
+        .phone { width: 100%; max-width: 450px; background: #f8fafc; min-height: 100vh; box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25); position: relative; display: flex; flex-direction: column; overflow-x: hidden; }
+        .watermark { position: absolute; top: 52%; left: 50%; transform: translate(-50%, -50%) rotate(-28deg); font-size: 25px; font-weight: 900; color: rgba(15, 23, 42, 0.035); letter-spacing: 4px; pointer-events: none; z-index: 0; }
+        .header { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #0284c7 100%); color: #fff; padding: 24px 20px 22px; border-radius: 0 0 28px 28px; box-shadow: 0 8px 20px rgba(15, 23, 42, 0.2); position: relative; z-index: 1; }
+        .header-top { display: flex; justify-content: space-between; align-items: center; }
+        .header h1 { margin: 0; font-size: 28px; font-weight: 800; }
+        .brand-pill { background: rgba(255, 255, 255, 0.15); border: 1px solid rgba(255, 255, 255, 0.25); padding: 4px 10px; border-radius: 20px; font-size: 11px; color: #fde68a; font-weight: bold; }
+        .header p { margin: 6px 0 0; font-size: 12.5px; color: #e0f2fe; }
+        .content { padding: 16px; flex: 1; z-index: 1; }
+        .tabs { display: flex; background: #e2e8f0; border-radius: 14px; padding: 5px; margin-bottom: 16px; gap: 5px; }
+        .tab { flex: 1; text-align: center; padding: 10px 4px; border-radius: 10px; cursor: pointer; font-weight: bold; font-size: 13px; color: #475569; }
+        .tab.active { background: linear-gradient(135deg, #0f172a, #1e3a8a); color: #fff; }
+        .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 16px; margin-bottom: 14px; box-shadow: 0 4px 15px rgba(15, 23, 42, 0.04); }
+        .card-title { margin: 0 0 12px; color: #0f172a; font-size: 15px; border-bottom: 1px solid #f1f5f9; padding-bottom: 8px; }
+        .shamcash-box { background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); border: 1.5px dashed #f59e0b; padding: 14px; border-radius: 12px; margin: 10px 0; font-size: 13px; color: #78350f; text-align: center; }
+        .qr-img { width: 175px; height: 175px; object-fit: contain; border: 2px solid #0284c7; border-radius: 12px; background: #fff; padding: 6px; margin: 10px auto; display: block; }
+        .dl-btn { display: inline-block; background: #0284c7; color: #fff; padding: 8px 16px; border-radius: 8px; text-decoration: none; font-size: 12px; font-weight: bold; margin-bottom: 10px; cursor: pointer; }
+        .total-calc { background: #e0f2fe; border: 1px solid #7dd3fc; color: #0369a1; padding: 12px; border-radius: 10px; font-weight: bold; text-align: center; margin: 10px 0; font-size: 14px; }
+        input, select { width: 100%; padding: 11px 12px; margin: 5px 0 11px; border: 1.5px solid #cbd5e1; border-radius: 10px; box-sizing: border-box; font-size: 13px; background: #f8fafc; }
+        button { width: 100%; padding: 12px; background: linear-gradient(135deg, #0f172a, #1e3a8a); color: #fff; border: none; border-radius: 10px; font-size: 14px; font-weight: bold; cursor: pointer; }
+        button.btn-green { background: linear-gradient(135deg, #15803d, #166534); }
+        button.btn-gold { background: linear-gradient(135deg, #d97706, #b45309); }
+        .res-box { margin-top: 12px; padding: 12px; border-radius: 10px; font-size: 13px; display: none; line-height: 1.7; }
+        table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
+        th, td { border: 1px solid #e2e8f0; padding: 8px; text-align: right; }
+        th { background: #0f172a; color: #fff; }
+        .footer { text-align: center; padding: 16px; font-size: 12px; color: #64748b; background: #fff; border-top: 1px solid #e2e8f0; z-index: 1; }
+        .footer strong { color: #0f172a; }
+    </style>
+</head>
+<body>
+<div class="phone">
+    <div class="watermark">FARADORAMASTECH</div>
+    <div class="header">
+        <div class="header-top">
+            <h1>أبشر</h1>
+            <span class="brand-pill">✨ جميع المحافظات</span>
+        </div>
+        <p>نوصلك، نخدمك، ونريح بالك • سيارات • سرافيس 11 راكب • باصات</p>
+    </div>
+    <div class="content">
+        <div class="tabs">
+            <div id="tabPass" class="tab active" onclick="switchTab('passenger')">🧳 راكب</div>
+            <div id="tabDriv" class="tab" onclick="switchTab('driver')">🚐 السائق والركاب</div>
+            <div id="tabSub" class="tab" onclick="switchTab('sub')">💳 الاشتراكات</div>
+        </div>
+
+        <div id="passengerSection">
+            <div style="display:flex; gap:8px;">
+                <select id="filterOrigin" onchange="loadTrips()"><option value="">من: كل المحافظات</option></select>
+                <select id="filterDest" onchange="loadTrips()"><option value="">إلى: كل المحافظات</option></select>
+            </div>
+            <div id="tripsList"></div>
+
+            <!-- نموذج الحجز -->
+            <div id="bookingForm" class="card" style="display:none; border:2px solid #0284c7;">
+                <h4 id="selectedTripTitle" class="card-title"></h4>
+                <input type="hidden" id="selectedTripId">
+                <input type="text" id="custName" placeholder="اسم الراكب الكامل">
+                <input type="tel" id="custPhone" placeholder="رقم هاتف الراكب للتواصل (إلزامي)">
+                <select id="bookType" onchange="toggleWeightInput()">
+                    <option value="seat">💺 حجز مقعد راكب</option>
+                    <option value="light_parcel">✉️ إرسال أمانة خفيفة (سعر ثابت)</option>
+                    <option value="heavy_parcel">📦 شحن طرد بالوزن (كيلوغرام)</option>
+                </select>
+                <input type="number" id="parcelWeight" style="display:none;" min="1" value="5" placeholder="أدخل وزن الطرد بالكيلوغرام (كغ)">
+                <select id="payMethod" onchange="toggleShamCashPay()">
+                    <option value="cash">💵 كاش عند الركوب</option>
+                    <option value="shamcash">💳 شام كاش (Sham Cash)</option>
+                </select>
+                <div id="shamCashPayDetails" class="shamcash-box" style="display:none;">
+                    <div>حساب شام كاش للتحويل:<br><strong id="driverShamCashAcc" style="font-size:15px;"></strong></div>
+                    <img id="driverQrPreview" class="qr-img" src="" alt="باركود شام كاش">
+                    <a class="dl-btn" onclick="downloadQr('driverQrPreview', 'ShamCash_Driver_QR.png')">📥 تحميل / حفظ صورة الباركود</a>
+                    <input type="text" id="txReference" placeholder="أدخل رقم إشعار تحويل شام كاش" style="background:#fff;">
+                </div>
+                <input type="text" id="promoCode" placeholder="كود الخصم (ABSHER10)">
+                <button onclick="confirmBooking()">تأكيد الحجز الآن</button>
+                <div id="bookResult" class="res-box"></div>
+            </div>
+
+            <!-- نموذج التقييم -->
+            <div id="ratingForm" class="card" style="display:none; border:2px solid #f59e0b; background:#fffbeb;">
+                <h4 id="rateTripTitle" class="card-title" style="color:#b45309;">⭐ تقييم الرحلة</h4>
+                <input type="hidden" id="rateTripId">
+                <select id="rateStars">
+                    <option value="5">⭐⭐⭐⭐⭐ (5/5 - ممتاز ومريح جداً)</option>
+                    <option value="4">⭐⭐⭐⭐ (4/5 - جيد جداً)</option>
+                    <option value="3">⭐⭐⭐ (3/5 - مقبول)</option>
+                    <option value="2">⭐⭐ (2/5 - ضعيف)</option>
+                    <option value="1">⭐ (1/5 - سيئ جداً)</option>
+                </select>
+                <input type="text" id="rateComment" placeholder="اكتب ملاحظتك عن السائق أو النظافة (اختياري)">
+                <button class="btn-gold" onclick="submitRating()">إرسال التقييم الآن</button>
+                <div id="rateResult" class="res-box"></div>
+            </div>
+        </div>
+        <div id="driverSection" style="display:none;">
+            <div class="card">
+                <h4 class="card-title">📋 كشف الركاب المسجلين (اضغط على الاسم للتفاصيل):</h4>
+                <div style="display:flex; gap:6px; margin-bottom:8px;">
+                    <input type="number" id="drvId" value="101" placeholder="رقم معرف السائق (مثال: 101)" style="margin:0;">
+                    <button style="width:auto; padding:0 16px;" onclick="loadDriverBookings()">تحديث</button>
+                </div>
+                <div style="overflow-x:auto;">
+                    <table>
+                        <thead><tr><th colspan="3">الراكب</th><th style="text-align:center;">التفاصيل</th></tr></thead>
+                        <tbody id="bookingsTableBody"><tr><td colspan="4" style="text-align:center;">لا يوجد ركاب مسجلون بعد</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card">
+                <h4 class="card-title">🚐 نشر رحلة جديدة وتحديد الأسعار:</h4>
+                <label style="font-size:12px; font-weight:bold; color:#0f172a;">صورة باركود شام كاش للاستلام عليها (اختياري):</label>
+                <input type="file" id="drvQrFile" accept="image/*" onchange="encodeImage(this, 'drv')">
+                <select id="drvVehicleCat">
+                    <option value="سيارة خاصة">🚘 سيارة خاصة</option>
+                    <option value="سرفيس (11 راكب)">🚐 سرفيس (11 راكب)</option>
+                    <option value="باص كبير بولمان">🚌 باص كبير بولمان</option>
+                </select>
+                <select id="drvOrigin"></select>
+                <select id="drvDest"></select>
+                <input type="number" id="drvSeats" placeholder="عدد المقاعد المتاحة">
+                <input type="number" id="drvPrice" placeholder="سعر المقعد للراكب (مثال: 150000)">
+                <input type="number" id="drvLightParcelPrice" placeholder="سعر الأمانة الخفيفة (مثال: 50000)">
+                <input type="number" id="drvPricePerKg" placeholder="سعر شحن الكيلو الواحد (مثال: 10000)">
+                <button class="btn-green" onclick="addTrip()">نشر الرحلة الآن</button>
+                <div id="addResult" class="res-box"></div>
+            </div>
+        </div>
+
+        <div id="subSection" style="display:none;">
+            <div class="card">
+                <h4 class="card-title">⚡ تفعيل فوري للاشتراك الشهري الموثق (شام كاش)</h4>
+                <select id="subVehicleType" onchange="calculateSubTotal()">
+                    <option value="car">🚘 سيارة خاصة (250,000 ل.س/شهر)</option>
+                    <option value="microbus">🚐 سرفيس 11 راكب (325,000 ل.س/شهر)</option>
+                    <option value="bus">🚌 باص كبير بولمان (400,000 ل.س/شهر)</option>
+                </select>
+                <input type="number" id="vehiclesCount" value="1" min="1" oninput="calculateSubTotal()" placeholder="عدد المركبات / الباصات">
+                <div id="totalSubDisplay" class="total-calc">الإجمالي المطلوب شهرياً: 250,000 ل.س</div>
+                
+                <div class="shamcash-box">
+                    <div>حوّل المبلغ عبر <b>شام كاش</b> إلى حساب الشركة:<br><strong id="compAccDisplay" style="font-size:15px;">0999-888-777</strong></div>
+                    <img id="companyQrPreview" class="qr-img" src="" alt="باركود شام كاش للشركة">
+                    <a class="dl-btn" onclick="downloadQr('companyQrPreview', 'ShamCash_Faradoramastech_QR.png')">📥 تحميل / حفظ باركود الشركة</a>
+                </div>
+
+                <select id="subAccountType">
+                    <option value="فرد">👤 مشترك فردي (سائق خاص)</option>
+                    <option value="شركة">🏢 شركة نقل / مكتب سيارات</option>
+                </select>
+                <input type="number" id="subNewId" placeholder="رقم معرف مخصص (اختياري - يُولد تلقائياً)">
+                <input type="text" id="subNewName" placeholder="اسم المشترك الكامل أو اسم الشركة (إلزامي)">
+                <input type="text" id="subNationalId" placeholder="الرقم الوطني (للأفراد) أو رقم السجل التجاري (للشركات) - إلزامي">
+                <input type="tel" id="subNewPhone" placeholder="رقم هاتف المشترك للتواصل (إلزامي)">
+                <input type="text" id="subShamCashAcc" placeholder="رقم حساب شام كاش الخاص بك للاستلام">
+                <label style="font-size:12px; font-weight:bold; color:#0f172a;">ارفع صورة باركود شام كاش للاستلام من الركاب:</label>
+                <input type="file" id="subQrFile" accept="image/*" onchange="encodeImage(this, 'sub')">
+                <input type="text" id="subTxId" placeholder="رقم عملية التحويل في شام كاش (للتفعيل الفوري)">
+                <button class="btn-gold" onclick="activateSub()">تفعيل فوري لمدة 30 يوماً</button>
+                <div id="subResult" class="res-box"></div>
+            </div>
+
+            <div class="card" style="background:#f1f5f9;">
+                <h4 class="card-title" style="font-size:13px;">⚙️ تحديث باركود شام كاش الخاص بالشركة (للإدارة):</h4>
+                <input type="text" id="adminCompAcc" placeholder="رقم حساب شام كاش الجديد للشركة">
+                <input type="file" id="adminCompQrFile" accept="image/*" onchange="encodeImage(this, 'comp')">
+                <button style="padding:9px; font-size:12px;" onclick="updateCompanyQr()">حفظ باركود الشركة في السيرفر</button>
+                <div id="compQrResult" class="res-box"></div>
+            </div>
+        </div>
+    </div>
+    <div class="footer">
+        تطوير وتشغيل <strong>Faradoramastech للتجارة والحلول الذكية</strong><br>
+        <a href="https://google.com" target="_blank" style="color:#0284c7; text-decoration:none; font-size:11px; font-weight:bold;">☁️ بوابة السجلات السحابية (Google Drive)</a>
+    </div>
+</div>
+<script>
+    var SYRIAN_CITIES = ["دمشق", "ريف دمشق", "حلب", "حمص", "حماة", "اللاذقية", "طرطوس", "إدلب", "دير الزور", "الرقة", "الحسكة", "درعا", "السويداء", "القنيطرة"];
+    var currentAcc = '', currentQr = '', drvQrBase64 = '', subQrBase64 = '', compQrBase64 = '', allTrips = [], companyInfo = {};
+
+    function populateCities() {
+        var ids = ['filterOrigin', 'filterDest', 'drvOrigin', 'drvDest'];
+        for (var i = 0; i < ids.length; i++) {
+            var id = ids[i];
+            var sel = document.getElementById(id);
+            for (var j = 0; j < SYRIAN_CITIES.length; j++) {
+                var city = SYRIAN_CITIES[j];
+                var opt = document.createElement('option');
+                opt.value = city;
+                opt.text = (id.indexOf('drv') === 0 ? (id === 'drvOrigin' ? 'الانطلاق: ' : 'الوصول: ') : '') + city;
+                sel.appendChild(opt);
+            }
+        }
+        document.getElementById('drvOrigin').value = "دير الزور";
+        document.getElementById('drvDest').value = "دمشق";
+    }
+
+    function encodeImage(input, target) {
+        var file = input.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onloadend = function() {
+            if (target === 'drv') drvQrBase64 = reader.result;
+            if (target === 'sub') subQrBase64 = reader.result;
+            if (target === 'comp') compQrBase64 = reader.result;
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function downloadQr(imgId, fileName) {
+        var img = document.getElementById(imgId);
+        if (!img || !img.src) return;
+        fetch(img.src).then(function(r) { return r.blob(); }).then(function(blob) {
+            var url = window.URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = fileName;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }).catch(function() {
+            window.open(img.src, '_blank');
+        });
+    }
+
+    function getQrUrl(customImg, accountText) {
+        if (customImg && customImg.length > 20) return customImg;
+        return 'https://qrserver.com' + encodeURIComponent('ShamCash:' + accountText);
+    }
+
+    function switchTab(m) {
+        document.getElementById('passengerSection').style.display = (m === 'passenger') ? 'block' : 'none';
+        document.getElementById('driverSection').style.display = (m === 'driver') ? 'block' : 'none';
+        document.getElementById('subSection').style.display = (m === 'sub') ? 'block' : 'none';
+        document.getElementById('tabPass').className = (m === 'passenger') ? 'tab active' : 'tab';
+        document.getElementById('tabDriv').className = (m === 'driver') ? 'tab active' : 'tab';
+        document.getElementById('tabSub').className = (m === 'sub') ? 'tab active' : 'tab';
+        if (m === 'passenger') loadTrips();
+        if (m === 'driver') loadDriverBookings();
+    }
+
+    function calculateSubTotal() {
+        var t = document.getElementById('subVehicleType').value;
+        var c = parseInt(document.getElementById('vehiclesCount').value) || 1;
+        var p = (t === 'car') ? 250000 : ((t === 'microbus') ? 325000 : 400000);
+        document.getElementById('totalSubDisplay').innerText = 'الإجمالي المطلوب شهرياً: ' + (p * c).toLocaleString() + ' ل.س';
+    }
+
+    function toggleWeightInput() {
+        document.getElementById('parcelWeight').style.display = (document.getElementById('bookType').value === 'heavy_parcel') ? 'block' : 'none';
+    }
+
+    function toggleShamCashPay() {
+        var isSham = (document.getElementById('payMethod').value === 'shamcash');
+        document.getElementById('shamCashPayDetails').style.display = isSham ? 'block' : 'none';
+        document.getElementById('driverShamCashAcc').innerText = currentAcc;
+        var img = document.getElementById('driverQrPreview');
+        if (isSham) {
+            img.src = getQrUrl(currentQr, currentAcc);
+        }
+    }
+
+    function loadTrips() {
+        var o = document.getElementById('filterOrigin').value;
+        var d = document.getElementById('filterDest').value;
+        fetch('/api/init').then(function(r) { return r.json(); }).then(function(res) {
+            allTrips = res.trips;
+            companyInfo = res.company;
+            document.getElementById('compAccDisplay').innerText = companyInfo.account_id + ' (' + companyInfo.company_name + ')';
+            document.getElementById('companyQrPreview').src = getQrUrl(companyInfo.qr_image, companyInfo.account_id);
+
+            var data = allTrips;
+            if (o) data = data.filter(function(t) { return t.origin === o; });
+            if (d) data = data.filter(function(t) { return t.destination === d; });
+            var html = (data.length === 0) ? '<p style="text-align:center;color:#64748b;">لا توجد رحلات على هذا المسار حالياً.</p>' : '';
+            for (var i = 0; i < data.length; i++) {
+                var t = data[i];
+                html += '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;"><strong>' + t.driver_name + ' <span style="color:#d97706;font-size:12px;">⭐ ' + (t.rating || 5.0) + ' (' + (t.rating_count || 0) + ')</span></strong><span style="color:#15803d;font-weight:bold;">' + t.base_price + ' ل.س</span></div>' +
+                    '<div style="font-size:12px;color:#0284c7;margin:4px 0;font-weight:bold;">' + t.vehicle_type + ' • 📞 ' + (t.driver_phone || '') + '</div>' +
+                    '<div style="font-size:11.5px;color:#475569;">✉️ أمانة خفيفة: ' + t.light_parcel_price + ' ل.س | 📦 الكيلو: ' + t.price_per_kg + ' ل.س</div>' +
+                    '<div style="margin:8px 0;font-size:14px;">📍 <b>' + t.origin + '</b> ⬅️ <b>' + t.destination + '</b></div>' +
+                    '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;"><span>💺 المتاح: <b>' + t.available_seats + '</b></span>' +
+                    '<div style="display:flex;gap:6px;">' +
+                    '<button style="width:auto;padding:7px 12px;background:#d97706;" onclick="openRating(' + t.id + ')">⭐ قيّم</button>' +
+                    '<button style="width:auto;padding:7px 16px;" onclick="openBooking(' + t.id + ')">حجز</button></div></div></div>';
+            }
+            document.getElementById('tripsList').innerHTML = html;
+        });
+    }
+
+    function openBooking(id) {
+        var t = allTrips.find(function(x) { return x.id === id; });
+        if (!t) return;
+        currentAcc = t.shamcash_account;
+        currentQr = t.qr_image || '';
+        document.getElementById('bookingForm').style.display = 'block';
+        document.getElementById('ratingForm').style.display = 'none';
+        document.getElementById('selectedTripId').value = id;
+        document.getElementById('selectedTripTitle').innerText = 'حجز مع: ' + t.driver_name;
+        toggleShamCashPay();
+    }
+
+    function openRating(id) {
+        var t = allTrips.find(function(x) { return x.id === id; });
+        if (!t) return;
+        document.getElementById('ratingForm').style.display = 'block';
+        document.getElementById('bookingForm').style.display = 'none';
+        document.getElementById('rateTripId').value = id;
+        document.getElementById('rateTripTitle').innerText = '⭐ تقييم رحلة: ' + t.driver_name;
+        document.getElementById('rateResult').style.display = 'none';
+    }
+
+    function submitRating() {
+        fetch('/api/trips/rate', {
+            method: 'POST',
+            body: JSON.stringify({
+                trip_id: document.getElementById('rateTripId').value,
+                stars: document.getElementById('rateStars').value,
+                comment: document.getElementById('rateComment').value
+            })
+        }).then(function(r) { return r.json(); }).then(function(res) {
+            var b = document.getElementById('rateResult');
+            b.style.display = 'block';
+            b.style.background = '#dcfce7';
+            b.style.color = '#166534';
+            b.innerHTML = '✅ ' + res.message;
+            loadTrips();
+        });
+    }
+
+    function confirmBooking() {
+        fetch('/api/trips/book', {
+            method: 'POST',
+            body: JSON.stringify({
+                trip_id: document.getElementById('selectedTripId').value,
+                customer_name: document.getElementById('custName').value || 'راكب',
+                customer_phone: document.getElementById('custPhone').value,
+                booking_type: document.getElementById('bookType').value,
+                weight_kg: document.getElementById('parcelWeight').value,
+                pay_method: document.getElementById('payMethod').value,
+                tx_reference: document.getElementById('txReference').value,
+                promo_code: document.getElementById('promoCode').value.trim().toUpperCase()
+            })
+        }).then(function(r) {
+            return r.json().then(function(d) { return { ok: r.ok, d: d }; });
+        }).then(function(res) {
+            var b = document.getElementById('bookResult');
+            b.style.display = 'block';
+            b.style.background = res.ok ? '#dcfce7' : '#fee2e2';
+            b.style.color = res.ok ? '#166534' : '#991b1b';
+            if (res.ok) {
+                b.innerHTML = '✅ <b>' + res.d.status + '</b><br>الناقل: ' + res.d.driver_name + ' (' + res.d.driver_phone + ')<br>الدفع: ' + res.d.payment_info + '<br>المبلغ: <b>' + res.d.final_price + ' ل.س</b>';
+                loadTrips();
+            } else {
+                b.innerHTML = '❌ ' + res.d.error;
+            }
+        });
+    }
+
+    function loadDriverBookings() {
+        var subId = parseInt(document.getElementById('drvId').value);
+        fetch('/api/bookings').then(function(r) { return r.json(); }).then(function(data) {
+            var myBookings = data.filter(function(b) { return b.sub_id === subId; });
+            var tbody = document.getElementById('bookingsTableBody');
+            if (myBookings.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">لا يوجد ركاب مسجلون لهذا المعرف</td></tr>';
+                return;
+            }
+            var seatsCount = myBookings.filter(function(b) { return b.type === 'مقعد راكب'; }).length;
+            var parcelsCount = myBookings.filter(function(b) { return b.type !== 'مقعد راكب'; }).length;
+            var html = '<tr><td colspan="4" style="background:#e0f2fe; color:#0369a1; font-weight:bold; text-align:center; padding:8px;">👥 الركاب الحاجزين: ' + seatsCount + ' | 📦 الطرود: ' + parcelsCount + '</td></tr>';
+            for (var i = 0; i < myBookings.length; i++) {
+                var b = myBookings[i];
+                var icon = b.is_paid ? '✅' : '💵';
+                var did = 'det_' + b.booking_id;
+                html += '<tr onclick="toggleDetails(\'' + did + '\')" style="cursor:pointer; background:#fff;"><td colspan="3" style="padding:8px; font-weight:bold; color:#0f172a;">' + (i + 1) + '. ' + b.customer_name + ' ' + icon + '</td><td style="text-align:center;">▼</td></tr>';
+                html += '<tr id="' + did + '" style="display:none; background:#f8fafc;"><td colspan="4" style="padding:8px; font-size:12px;">📞 الهاتف: ' + b.customer_phone + '<br>🎫 النوع: ' + b.type + ' | 💰 ' + b.amount + ' ل.س<br>💳 ' + b.payment_status + '</td></tr>';
+            }
+            tbody.innerHTML = html;
+        });
+    }
+
+    function toggleDetails(id) {
+        var el = document.getElementById(id);
+        el.style.display = (el.style.display === 'none') ? 'table-row' : 'none';
+    }
+
+    function addTrip() {
+        fetch('/api/trips/add', {
+            method: 'POST',
+            body: JSON.stringify({
+                sub_id: document.getElementById('drvId').value,
+                vehicle_type: document.getElementById('drvVehicleCat').value,
+                origin: document.getElementById('drvOrigin').value,
+                destination: document.getElementById('drvDest').value,
+                available_seats: document.getElementById('drvSeats').value,
+                base_price: document.getElementById('drvPrice').value,
+                light_parcel_price: document.getElementById('drvLightParcelPrice').value,
+                price_per_kg: document.getElementById('drvPricePerKg').value,
+                qr_image: drvQrBase64
+            })
+        }).then(function(r) {
+            return r.json().then(function(d) { return { ok: r.ok, d: d }; });
+        }).then(function(res) {
+            var b = document.getElementById('addResult');
+            b.style.display = 'block';
+            b.style.background = res.ok ? '#dcfce7' : '#fee2e2';
+            b.style.color = res.ok ? '#166534' : '#991b1b';
+            b.innerHTML = res.ok ? '✅ ' + res.d.message : '❌ ' + res.d.error;
+        });
+    }
+
+    function activateSub() {
+        fetch('/api/subscribe', {
+            method: 'POST',
+            body: JSON.stringify({
+                sub_id: document.getElementById('subNewId').value,
+                subscriber_type: document.getElementById('subAccountType').value,
+                name: document.getElementById('subNewName').value,
+                national_id: document.getElementById('subNationalId').value,
+                phone: document.getElementById('subNewPhone').value,
+                vehicle_category: document.getElementById('subVehicleType').value,
+                vehicles_count: document.getElementById('vehiclesCount').value,
+                shamcash_account: document.getElementById('subShamCashAcc').value,
+                tx_id: document.getElementById('subTxId').value,
+                qr_image: subQrBase64
+            })
+        }).then(function(r) {
+            return r.json().then(function(d) { return { ok: r.ok, d: d }; });
+        }).then(function(res) {
+            var b = document.getElementById('subResult');
+            b.style.display = 'block';
+            b.style.background = res.ok ? '#dcfce7' : '#fee2e2';
+            b.style.color = res.ok ? '#166534' : '#991b1b';
+            b.innerHTML = res.ok ? '✅ ' + res.d.message + '<br>الإجمالي: <b>' + res.d.total_paid + ' ل.س</b>' : '❌ ' + res.d.error;
+        });
+    }
+
+    function updateCompanyQr() {
+        fetch('/api/company/qr', {
+            method: 'POST',
+            body: JSON.stringify({
+                account_id: document.getElementById('adminCompAcc').value,
+                qr_image: compQrBase64
+            })
+        }).then(function(r) { return r.json(); }).then(function(res) {
+            var b = document.getElementById('compQrResult');
+            b.style.display = 'block';
+            b.style.background = '#dcfce7';
+            b.style.color = '#166534';
+            b.innerHTML = '✅ ' + res.message;
+            loadTrips();
+        });
+    }
+
+    populateCities();
+    loadTrips();
+</script>
+</body>
+</html>
