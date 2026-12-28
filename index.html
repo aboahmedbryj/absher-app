@@ -360,14 +360,41 @@
         });
     }
 
-    function loadDriverBookings() {
-        var subId = parseInt(document.getElementById('drvId').value);
-        var myTrips = allTrips.filter(function(t) { return t.sub_id === subId; });
-        document.getElementById('myActiveTripsList').innerHTML = myTrips.map(function(t) {
-            return '<div style="background:#f1f5f9;padding:8px;border-radius:8px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;font-size:12px;">' +
-                '<span>📍 ' + t.origin + (t.origin_detail ? ' (' + t.origin_detail + ')' : '') + ' ⬅️ ' + t.destination + '</span>' +
-                '<button class="btn-red" onclick="deleteTrip(' + t.id + ')">🗑️ حذف</button></div>';
-        }).join('');
+        function loadDriverBookings() {
+        var inputEl = document.getElementById('drvId');
+        var savedId = localStorage.getItem('abshirou_sub_id');
+        if (!inputEl.value && savedId) {
+            inputEl.value = savedId;
+        }
+        var subId = parseInt(inputEl.value);
+        if (!subId) {
+            document.getElementById('myActiveTripsList').innerHTML = '<div style="font-size:12px;color:#b45309;background:#fffbeb;padding:8px;border-radius:8px;text-align:center;">أدخل رقم معرفك في الخانة أعلاه واضغط <b>تحديث</b> لإظهار رحلاتك وزر الحذف.</div>';
+            return;
+        }
+        localStorage.setItem('abshirou_sub_id', subId);
+
+        fetch('/api/init').then(function(r) { return r.json(); }).then(function(res) {
+            allTrips = res.trips;
+            var myTrips = allTrips.filter(function(t) { return t.sub_id === subId; });
+            document.getElementById('myActiveTripsList').innerHTML = myTrips.length === 0
+                ? '<div style="font-size:12px;color:#64748b;text-align:center;">لا توجد رحلات منشورة حالياً لهذا المعرف.</div>'
+                : myTrips.map(function(t) {
+                    var timeStr = t.departure_time ? t.departure_time.replace('T', ' 🕒 ') : '';
+                    return '<div style="background:#f1f5f9;border:1px solid #cbd5e1;padding:10px;border-radius:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;font-size:12.5px;">' +
+                        '<div><strong>📍 ' + t.origin + ' ⬅️ ' + t.destination + '</strong><br><span style="color:#64748b;font-size:11px;">📅 ' + timeStr + '</span></div>' +
+                        '<button class="btn-red" onclick="deleteTrip(' + t.id + ')">🗑️ حذف الرحلة</button></div>';
+                }).join('');
+        });
+
+        fetch('/api/bookings').then(function(r) { return r.json(); }).then(function(data) {
+            var myB = data.filter(function(b) { return b.sub_id === subId; });
+            var tbody = document.getElementById('bookingsTableBody');
+            if (myB.length === 0) { tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">لا يوجد ركاب</td></tr>'; return; }
+            tbody.innerHTML = myB.map(function(b, idx) {
+                return '<tr><td colspan="3"><b>' + (idx + 1) + '. ' + b.customer_name + '</b> (' + b.customer_phone + ')</td><td>' + b.payment_status + '</td></tr>';
+            }).join('');
+        });
+    }
 
         fetch('/api/bookings').then(function(r) { return r.json(); }).then(function(data) {
             var myB = data.filter(function(b) { return b.sub_id === subId; });
