@@ -4,17 +4,14 @@ const fs = require('fs');
 
 const DB_FILE = 'database.json';
 const GOOGLE_DRIVE_WEBHOOK = "https://google.com";
-
-const FEES = { car: 250000, microbus: 325000, bus: 400000 };
+const FEES = { car: 2000, microbus: 2500, bus: 3000 };
 
 let db = {
     company_shamcash: { account_id: "0999-888-777", company_name: "Faradoramastech للتجارة والحلول الذكية", qr_image: "" },
-    subscribers: {
-        101: { sub_id: 101, subscriber_type: "فرد", name: "المشترك الأساسي", national_id: "08010000111", phone: "0933111222", vehicle_category: "car", vehicles_count: 1, shamcash_account: "0933-111-222", qr_image: "", is_active: true, tx_id: "INIT101" }
-    },
+    subscribers: {},
     trips: [],
     bookings: [],
-    used_transactions: ["INIT101"]
+    used_transactions: []
 };
 
 if (fs.existsSync(DB_FILE)) {
@@ -56,7 +53,7 @@ function syncToGoogleDrive(payload) {
     } catch (e) {}
 }
 
-const promoCodes = { "ABSHER10": 0.10, "WELCOME": 0.15 };
+const promoCodes = { "ABSHER10": 0.10, "WELCOME": 0.15, "ABSHIROU15": 0.15 };
 
 const server = http.createServer(function(req, res) {
     cleanExpiredTrips();
@@ -72,8 +69,10 @@ const server = http.createServer(function(req, res) {
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
 
     if (req.method === 'GET' && req.url === '/api/init') {
+        const totalSubs = Object.keys(db.subscribers).length;
+        const remainingPromo = Math.max(0, 500 - totalSubs);
         res.writeHead(200);
-        return res.end(JSON.stringify({ company: db.company_shamcash, trips: db.trips }));
+        return res.end(JSON.stringify({ company: db.company_shamcash, trips: db.trips, remaining_promo: remainingPromo }));
     }
 
     if (req.method === 'GET' && req.url === '/api/bookings') {
@@ -94,38 +93,61 @@ const server = http.createServer(function(req, res) {
         }
 
         if (req.method === 'POST' && req.url === '/api/subscribe') {
-            if (!data.name || !data.national_id || !data.phone || !data.tx_id) {
+            if (!data.name || !data.national_id || !data.phone) {
                 res.writeHead(400);
-                return res.end(JSON.stringify({ error: "يرجى إدخال الاسم، الرقم الوطني/السجل، رقم الهاتف، ورقم عملية شام كاش" }));
+                return res.end(JSON.stringify({ error: "يرجى إدخال الاسم الكامل، الرقم الوطني أو السجل، ورقم الهاتف" }));
             }
-            const cleanTx = data.tx_id.trim().toUpperCase();
-            if (db.used_transactions.includes(cleanTx)) {
-                res.writeHead(400);
-                return res.end(JSON.stringify({ error: "رقم إشعار شام كاش هذا مستخدم مسبقاً!" }));
+            const isFreeTrial = (data.plan_mode === 'free21');
+            let cleanTx = isFreeTrial ? ("FREE21_" + Date.now()) : (data.tx_id ? data.tx_id.trim().toUpperCase() : "");
+
+            if (!isFreeTrial) {
+                if (!cleanTx) {
+                    res.writeHead(400);
+                    return res.end(JSON.stringify({ error: "يرجى إدخال رقم إشعار تحويل شام كاش للاشتراك المدفوع" }));
+                }
+                if (db.used_transactions.includes(cleanTx)) {
+                    res.writeHead(400);
+                    return res.end(JSON.stringify({ error: "رقم إشعار شام كاش هذا مستخدم مسبقاً!" }));
+                }
+                db.used_transactions.push(cleanTx);
             }
+
+            const totalSubs = Object.keys(db.subscribers).length;
+            const isTop500 = totalSubs < 500;
             const newId = data.sub_id ? parseInt(data.sub_id) : (Math.floor(Math.random() * 800) + 105);
             const count = parseInt(data.vehicles_count) || 1;
-            const totalPaid = (FEES[data.vehicle_category] || FEES.car) * count;
+            const baseMonthly = (FEES[data.vehicle_category] || FEES.car) * count;
+            const discountedMonthly = isTop500 ? Math.round(baseMonthly * 0.85) : baseMonthly;
+            const totalPaid = isFreeTrial ? 0 : discountedMonthly;
+            const durationDays = isFreeTrial ? 21 : 30;
 
-            db.used_transactions.push(cleanTx);
             db.subscribers[newId] = {
                 sub_id: newId, subscriber_type: data.subscriber_type || "فرد", name: data.name, national_id: data.national_id,
                 phone: data.phone, vehicle_category: data.vehicle_category, vehicles_count: count,
                 shamcash_account: data.shamcash_account || data.phone, qr_image: data.qr_image || "",
-                tx_id: cleanTx, total_paid: totalPaid, is_active: true
+                tx_id: cleanTx, total_paid: totalPaid, duration_days: durationDays,
+                promo_discount_15_3months: isTop500, is_active: true
             };
             saveDB();
-            syncToGoogleDrive({ action: "اشتراك_جديد", sub_id: newId, name: data.name, national_id: data.national_id, phone: data.phone, tx_id: cleanTx, total_paid: totalPaid });
+            syncToGoogleDrive({
+                action: isFreeTrial ? "تجربة_مجانية_21_يوم" : "اشتراك_جديد",
+                sub_id: newId, name: data.name, national_id: data.national_id, phone: data.phone,
+                tx_id: cleanTx, total_paid: totalPaid, top500_bonus: isTop500 ? "نعم (خصم 15% لـ 3 اشتراكات)" : "لا"
+            });
 
+            const bonusMsg = isTop500 ? " 🎉 ومبروك! أنت ضمن أول 500 مشترك وحصلت على خصم 15% لأول 3 اشتراكات شهرية." : "";
             res.writeHead(200);
-            return res.end(JSON.stringify({ message: "تم توثيق وتفعيل اشتراك (" + data.name + ") بنجاح! رقم معرفك: " + newId, assigned_id: newId, total_paid: totalPaid }));
+            return res.end(JSON.stringify({
+                message: "تم تفعيل حساب (" + data.name + ") لمدة " + durationDays + " يوماً! رقم معرفك: " + newId + bonusMsg,
+                assigned_id: newId, total_paid: totalPaid
+            }));
         }
 
         if (req.method === 'POST' && req.url === '/api/trips/add') {
             const sub = db.subscribers[parseInt(data.sub_id)];
             if (!sub || !sub.is_active) {
                 res.writeHead(403);
-                return res.end(JSON.stringify({ error: "رقم المعرف غير مشترك. يرجى الاشتراك أولاً." }));
+                return res.end(JSON.stringify({ error: "رقم المعرف غير مشترك. يرجى تفعيل الاشتراك أو التجربة المجانية أولاً." }));
             }
             if (!data.departure_time) {
                 res.writeHead(400);
@@ -135,14 +157,15 @@ const server = http.createServer(function(req, res) {
             db.trips.push({
                 id: Date.now(), sub_id: sub.sub_id, driver_name: sub.name, driver_phone: sub.phone,
                 shamcash_account: sub.shamcash_account, qr_image: sub.qr_image, vehicle_type: data.vehicle_type,
-                origin: data.origin, destination: data.destination, departure_time: data.departure_time,
-                available_seats: parseInt(data.available_seats) || 3, base_price: parseFloat(data.base_price) || 100000,
-                light_parcel_price: parseFloat(data.light_parcel_price) || 50000, price_per_kg: parseFloat(data.price_per_kg) || 10000,
-                rating: 5.0, rating_count: 0
+                origin: data.origin, origin_detail: data.origin_detail || "",
+                destination: data.destination, destination_detail: data.destination_detail || "",
+                departure_time: data.departure_time, available_seats: parseInt(data.available_seats) || 3,
+                base_price: parseFloat(data.base_price) || 1000, light_parcel_price: parseFloat(data.light_parcel_price) || 500,
+                price_per_kg: parseFloat(data.price_per_kg) || 100, rating: 5.0, rating_count: 0
             });
             saveDB();
             res.writeHead(201);
-            return res.end(JSON.stringify({ message: "تم نشر رحلتك وحفظ موعدها بنجاح!" }));
+            return res.end(JSON.stringify({ message: "تم نشر رحلتك وحفظ نقطة الانطلاق والموعد بنجاح!" }));
         }
 
         if (req.method === 'POST' && req.url === '/api/trips/delete') {
@@ -217,5 +240,5 @@ const server = http.createServer(function(req, res) {
 
 const PORT = process.env.PORT || 8080;
 server.listen(PORT, function() {
-    console.log("🚀 سيرفر أبشر يعمل الآن على المنفذ: " + PORT);
+    console.log("🚀 سيرفر أبشروا يعمل الآن على المنفذ: " + PORT);
 });
