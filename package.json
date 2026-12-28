@@ -1,11 +1,9 @@
 {
-  "company_shamcash": {
-    "account_id": "0999-888-777",
-    "company_name": "Faradoramastech للتجارة والحلول الذكية",
-    "qr_image": ""
-  },
-  "subscribers": {},
-  "trips": [],
-  "bookings": [],
-  "used_transactions": []
+  "name": "absher-super-app",
+  "version": "1.0.0",
+  "description": "Absher Platform - Faradoramastech",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
 }
