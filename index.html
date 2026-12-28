@@ -3,7 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>تطبيق أبشروا - Faradoramastech</title>
+    <title>تطبيق أبشروا - Faradoramastech</title><script>
+    window.addEventListener('load', function() {
+        setTimeout(function() {
+            var sp = document.getElementById('splashScreen');
+            if (sp) { sp.style.opacity = '0'; setTimeout(function() { sp.style.display = 'none'; }, 500); }
+        }, 2500);
+    });
+</script>
+
     <style>
         body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #cbd5e1; margin: 0; display: flex; justify-content: center; color: #1e293b; }
         .phone { width: 100%; max-width: 450px; background: #f8fafc; min-height: 100vh; position: relative; display: flex; flex-direction: column; overflow-x: hidden; }
