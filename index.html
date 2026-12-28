@@ -3,15 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>تطبيق أبشروا - Faradoramastech</title><script>
-    window.addEventListener('load', function() {
-        setTimeout(function() {
-            var sp = document.getElementById('splashScreen');
-            if (sp) { sp.style.opacity = '0'; setTimeout(function() { sp.style.display = 'none'; }, 500); }
-        }, 2500);
-    });
-</script>
-
+    <title>تطبيق أبشروا - Faradoramastech</title>
+    <script>
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                var sp = document.getElementById('splashScreen');
+                if (sp) { sp.style.opacity = '0'; setTimeout(function() { sp.style.display = 'none'; }, 500); }
+            }, 2000);
+        });
+    </script>
     <style>
         body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #cbd5e1; margin: 0; display: flex; justify-content: center; color: #1e293b; }
         .phone { width: 100%; max-width: 450px; background: #f8fafc; min-height: 100vh; position: relative; display: flex; flex-direction: column; overflow-x: hidden; }
@@ -45,9 +45,9 @@
 </head>
 <body>
 <div class="phone">
-    <div id="splashScreen" style="position:fixed; inset:0; background:linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); z-index:9999; display:flex; flex-direction:column; justify-content:center; align-items:center; color:#fff; text-align:center; transition:opacity 0.6s ease;">
+    <div id="splashScreen" style="position:fixed; inset:0; background:linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); z-index:9999; display:flex; flex-direction:column; justify-content:center; align-items:center; color:#fff; text-align:center; transition:opacity 0.5s ease;">
         <div style="background:#fff; padding:18px 24px; border-radius:28px; box-shadow:0 15px 35px rgba(0,0,0,0.4); margin-bottom:20px;">
-            <div style="font-size:48px; font-weight:900; color:#0f172a; line-height:1;">🛡️</div>
+            <img src="/icon.png" onerror="this.style.display='none'" style="width:95px; height:95px; object-fit:contain; border-radius:16px; display:block; margin:0 auto;">
             <div style="font-size:28px; font-weight:900; color:#0f172a; margin-top:6px;">أبشروا</div>
             <div style="font-size:13px; font-weight:bold; color:#0284c7; letter-spacing:2px;">ABSHIROU</div>
         </div>
@@ -55,185 +55,11 @@
         <div style="font-size:12px; color:#cbd5e1;">نوصلك، نخدمك، ونريح بالك</div>
         <div style="position:absolute; bottom:28px; font-size:11.5px; color:#94a3b8;">Powered by <strong style="color:#fde68a;">Faradoramastech</strong></div>
     </div>
-
-    <div class="header">
-        <div class="header-top"><h1>أبشروا</h1><span class="brand-pill">✨ جميع المحافظات</span></div>
-        <p>نوصلك، نخدمك، ونريح بالك • سيارات • سرافيس • باصات</p>
-    </div>
-    <div class="content">
-        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; margin-bottom:12px;">
-            <div style="background:#0f172a; color:#fff; padding:8px 6px; border-radius:10px; text-align:center; font-size:11.5px; font-weight:bold; border:2px solid #0284c7;">🚗 سفر وأمانات داخلي<br><span style="color:#4ade80; font-size:10px;">● مُفعّل الآن</span></div>
-            <div onclick="alert('قريباً إن شاء الله: خدمة السفر والشحن الدولي من تركيا وأوروبا وجميع دول العالم إلى كافة المحافظات السورية!')" style="background:#fff; color:#475569; padding:8px 6px; border-radius:10px; text-align:center; font-size:11.5px; font-weight:bold; border:1px solid #cbd5e1; cursor:pointer;">🌍 سفر دولي إلى سوريا<br><span style="background:#fef3c7; color:#b45309; padding:1px 6px; border-radius:5px; font-size:10px;">قريباً إن شاء الله</span></div>
-            <div onclick="alert('قريباً إن شاء الله: خدمة المقاضي لقضاء حاجاتك من السوق والأدوية لباب بيتك!')" style="background:#fff; color:#475569; padding:8px 6px; border-radius:10px; text-align:center; font-size:11.5px; font-weight:bold; border:1px solid #cbd5e1; cursor:pointer;">🛍️ مقاضي وأدوية<br><span style="background:#fef3c7; color:#b45309; padding:1px 6px; border-radius:5px; font-size:10px;">قريباً إن شاء الله</span></div>
-            <div onclick="alert('قريباً إن شاء الله: فزعة للصيانة المنزلية بأسعار محددة!')" style="background:#fff; color:#475569; padding:8px 6px; border-radius:10px; text-align:center; font-size:11.5px; font-weight:bold; border:1px solid #cbd5e1; cursor:pointer;">🛠️ صيانة منزلية<br><span style="background:#fef3c7; color:#b45309; padding:1px 6px; border-radius:5px; font-size:10px;">قريباً إن شاء الله</span></div>
-        </div>
-        <div class="tabs">
-            <div id="tabPass" class="tab active" onclick="switchTab('passenger')">🧳 راكب</div>
-            <div id="tabDriv" class="tab" onclick="switchTab('driver')">🚐 السائق والركاب</div>
-            <div id="tabSub" class="tab" onclick="switchTab('sub')">💳 الاشتراكات</div>
-        </div>
-
-        <div id="passengerSection">
-            <div style="display:flex; gap:6px;">
-                <select id="filterOrigin" onchange="loadTrips()"><option value="">من: كل المحافظات</option></select>
-                <select id="filterDest" onchange="loadTrips()"><option value="">إلى: كل المحافظات</option></select>
-            </div>
-            <div id="tripsList"></div>
-
-            <div id="bookingForm" class="card" style="display:none; border:2px solid #0284c7;">
-                <h4 id="selectedTripTitle" class="card-title"></h4>
-                <input type="hidden" id="selectedTripId">
-                <input type="text" id="custName" placeholder="اسم الراكب الكامل">
-                <input type="tel" id="custPhone" placeholder="رقم هاتف الراكب (إلزامي)">
-                <select id="bookType" onchange="toggleWeightInput()">
-                    <option value="seat">💺 حجز مقعد راكب</option>
-                    <option value="light_parcel">✉️ إرسال أمانة خفيفة</option>
-                    <option value="heavy_parcel">📦 شحن طرد بالوزن (كغ)</option>
-                </select>
-                <input type="number" id="parcelWeight" style="display:none;" min="1" value="5" placeholder="الوزن بالكيلوغرام">
-                <select id="payMethod" onchange="toggleShamCashPay()">
-                    <option value="cash">💵 كاش عند الركوب</option>
-                    <option value="shamcash">💳 شام كاش (Sham Cash)</option>
-                </select>
-                <div id="shamCashPayDetails" class="shamcash-box" style="display:none;">
-                    <div>حساب شام كاش للتحويل:<br><strong id="driverShamCashAcc"></strong></div>
-                    <img id="driverQrPreview" class="qr-img" src="" alt="باركود">
-                    <a class="dl-btn" onclick="downloadQr('driverQrPreview')">📥 حفظ الباركود</a>
-                    <input type="text" id="txReference" placeholder="رقم إشعار شام كاش" style="background:#fff;">
-                </div>
-                <input type="text" id="promoCode" placeholder="كود الخصم (ABSHIROU15)">
-                <button onclick="confirmBooking()">تأكيد الحجز الآن</button>
-                <div id="bookResult" class="res-box"></div>
-            </div>
-
-            <div id="ratingForm" class="card" style="display:none; border:2px solid #f59e0b; background:#fffbeb;">
-                <h4 class="card-title" style="color:#b45309;">⭐ تقييم الرحلة</h4>
-                <input type="hidden" id="rateTripId">
-                <select id="rateStars">
-                    <option value="5">⭐⭐⭐⭐⭐ (5/5 - ممتاز)</option>
-                    <option value="4">⭐⭐⭐⭐ (4/5 - جيد جداً)</option>
-                    <option value="3">⭐⭐⭐ (3/5 - مقبول)</option>
-                    <option value="2">⭐⭐ (2/5 - ضعيف)</option>
-                    <option value="1">⭐ (1/5 - سيئ)</option>
-                </select>
-                <button class="btn-gold" onclick="submitRating()">إرسال التقييم</button>
-            </div>
-        </div>
-        <div id="driverSection" style="display:none;">
-            <div class="card">
-                <h4 class="card-title">📋 كشف الركاب ورحلاتي النشطة:</h4>
-                <div style="display:flex; gap:6px; margin-bottom:8px;">
-                    <input type="number" id="drvId" placeholder="أدخل رقم معرفك الخاص" style="margin:0;">
-                    <button style="width:auto; padding:0 16px;" onclick="loadDriverBookings()">تحديث</button>
-                </div>
-                <div id="myActiveTripsList" style="margin-bottom:10px;"></div>
-                <div style="overflow-x:auto;">
-                    <table>
-                        <thead><tr><th colspan="3">الراكب</th><th style="text-align:center;">الحالة</th></tr></thead>
-                        <tbody id="bookingsTableBody"><tr><td colspan="4" style="text-align:center;">لا يوجد ركاب</td></tr></tbody>
-                    </table>
-                </div>
-            </div>
-
-            <div class="card">
-                <h4 class="card-title">🚐 نشر رحلة جديدة وتحديد الأسعار:</h4>
-                <label style="font-size:12px; font-weight:bold;">باركود شام كاش للاستلام (اختياري):</label>
-                <input type="file" id="drvQrFile" accept="image/*" onchange="encodeImage(this, 'drv')">
-                <select id="drvVehicleCat">
-                    <option value="سيارة خاصة">🚘 سيارة خاصة</option>
-                    <option value="سرفيس (11 راكب)">🚐 سرفيس (11 راكب)</option>
-                    <option value="باص كبير بولمان">🚌 باص كبير بولمان</option>
-                </select>
-                <label style="font-size:12px; font-weight:bold; color:#0f172a;">نقطة الانطلاق (المحافظة + القرية/المنطقة بالتحديد):</label>
-                <select id="drvOrigin"></select>
-                <input type="text" id="drvOriginDetail" placeholder="اكتب القرية، البلدة، أو الكراج للانطلاق (مثال: الميادين - الساحة)">
-                <label style="font-size:12px; font-weight:bold; color:#0f172a;">نقطة الوصول (المحافظة + المكان بالتحديد):</label>
-                <select id="drvDest"></select>
-                <input type="text" id="drvDestDetail" placeholder="اكتب المنطقة أو الكراج للوصول (مثال: كراج السومرية)">
-                <label style="font-size:12px; font-weight:bold;">موعد وساعة الانطلاق (تُحذف تلقائياً بعد ساعتين):</label>
-                <input type="datetime-local" id="drvDepartureTime">
-                <input type="number" id="drvSeats" placeholder="المقاعد المتاحة (مثلاً: 4)">
-                <input type="number" id="drvPrice" placeholder="سعر المقعد الواحد (ل.س)">
-                <input type="number" id="drvLightParcelPrice" placeholder="سعر الأمانة الخفيفة (ل.س)">
-                <input type="number" id="drvPricePerKg" placeholder="سعر الكيلو للشحن (ل.س)">
-                <button class="btn-green" onclick="addTrip()">نشر الرحلة الآن</button>
-                <div id="addResult" class="res-box"></div>
-            </div>
-        </div>
-
-        <div id="subSection" style="display:none;">
-            <div class="promo-banner">
-                🎉 <strong>عروض انطلاقة أبشروا الكبرى:</strong><br>
-                1️⃣ تجربة <strong>21 يوماً مجاناً</strong> بالكامل بمناسبة الانطلاق!<br>
-                2️⃣ خصم <strong>15% لأول 3 اشتراكات</strong> لأول 500 مشترك!<br>
-                <span id="promoCounterBadge" style="display:inline-block; background:#fff; color:#065f46; padding:2px 10px; border-radius:12px; font-weight:bold; margin-top:6px;">المتبقي من العرض: 500 مقعد</span>
-            </div>
-
-            <div class="card">
-                <h4 class="card-title">⚡ تفعيل الاشتراك الشهري أو التجربة المجانية</h4>
-                <select id="subPlanMode" onchange="togglePlanMode()">
-                    <option value="free21">🎁 تفعيل 21 يوماً مجاناً (عرض الانطلاق)</option>
-                    <option value="paid30">💳 اشتراك شهري موثق (30 يوماً - بخصم 15%)</option>
-                </select>
-                <select id="subVehicleType" onchange="calculateSubTotal()">
-                    <option value="car">🚘 سيارة صغيرة خاصة (2,000 ل.س/شهر)</option>
-                    <option value="microbus">🚐 سرفيس 11 راكب (2,500 ل.س/شهر)</option>
-                    <option value="bus">🚌 باص كبير للنقل (3,000 ل.س/شهر)</option>
-                </select>
-                <input type="number" id="vehiclesCount" value="1" min="1" oninput="calculateSubTotal()" placeholder="عدد المركبات">
-                <div id="totalSubDisplay" class="total-calc">المطلوب الآن: 0 ل.س (21 يوماً مجاناً)</div>
-
-                <div id="paidShamCashSection" class="shamcash-box" style="display:none;">
-                    <div>حساب الشركة في <b>شام كاش</b>:<br><strong id="compAccDisplay">0999-888-777</strong></div>
-                    <img id="companyQrPreview" class="qr-img" src="" alt="باركود الشركة">
-                    <a class="dl-btn" onclick="downloadQr('companyQrPreview')">📥 حفظ باركود الشركة</a>
-                    <input type="text" id="subTxId" placeholder="رقم عملية التحويل في شام كاش" style="background:#fff;">
-                </div>
-
-                <select id="subAccountType">
-                    <option value="فرد">👤 مشترك فردي</option>
-                    <option value="شركة">🏢 شركة نقل</option>
-                </select>
-                <input type="number" id="subNewId" placeholder="رقم معرف مخصص تختاره لنفسك (اختياري)">
-                <input type="text" id="subNewName" placeholder="الاسم الكامل أو اسم الشركة">
-                <input type="text" id="subNationalId" placeholder="الرقم الوطني أو السجل التجاري">
-                <input type="tel" id="subNewPhone" placeholder="رقم الهاتف">
-                <input type="text" id="subShamCashAcc" placeholder="حساب شام كاش للاستلام من الركاب">
-                <label style="font-size:12px; font-weight:bold;">باركود شام كاش الخاص بك (اختياري):</label>
-                <input type="file" id="subQrFile" accept="image/*" onchange="encodeImage(this, 'sub')">
-                <button class="btn-gold" onclick="activateSub()">تفعيل الحساب الآن</button>
-                <div id="subResult" class="res-box"></div>
-            </div>
-
-            <div class="card" style="background:#f1f5f9;">
-                <h4 class="card-title">⚙️ تحديث باركود شام كاش للشركة (الإدارة)</h4>
-                <input type="text" id="adminCompAcc" placeholder="رقم حساب شام كاش الجديد للشركة">
-                <input type="file" id="adminCompQrFile" accept="image/*" onchange="encodeImage(this, 'comp')">
-                <button onclick="updateCompanyQr()">حفظ باركود الشركة في السيرفر</button>
-                <div id="compResult" class="res-box"></div>
-            </div>
-        </div>
-    </div>
     <div class="footer">تطوير وتشغيل <strong>Faradoramastech للتجارة والحلول الذكية</strong></div>
 </div>
-<script>
-    var SYRIAN_CITIES = ["دمشق", "ريف دمشق", "حلب", "حمص", "حماة", "اللاذقية", "طرطوس", "إدلب", "دير الزور", "الرقة", "الحسكة", "درعا", "السويداء", "القنيطرة"];
-    var currentAcc = '', currentQr = '', drvQrBase64 = '', subQrBase64 = '', compQrBase64 = '', allTrips = [], companyInfo = {}, remainingPromo = 500;
 
-    function populateCities() {
-        var ids = ['filterOrigin', 'filterDest', 'drvOrigin', 'drvDest'];
-        for (var i = 0; i < ids.length; i++) {
-            var sel = document.getElementById(ids[i]);
-            for (var j = 0; j < SYRIAN_CITIES.length; j++) {
-                var opt = document.createElement('option');
-                opt.value = SYRIAN_CITIES[j];
-                opt.text = SYRIAN_CITIES[j];
-                sel.appendChild(opt);
-            }
-        }
-        document.getElementById('drvOrigin').value = "دير الزور";
-        document.getElementById('drvDest').value = "دمشق";
-    }
+<script>
+    var currentAcc = '', currentQr = '', drvQrBase64 = '', subQrBase64 = '', compQrBase64 = '', allTrips = [], companyInfo = {}, remainingPromo = 500;
 
     function encodeImage(input, target) {
         var file = input.files[0];
@@ -368,12 +194,10 @@
         });
     }
 
-        function loadDriverBookings() {
+    function loadDriverBookings() {
         var inputEl = document.getElementById('drvId');
         var savedId = localStorage.getItem('abshirou_sub_id');
-        if (!inputEl.value && savedId) {
-            inputEl.value = savedId;
-        }
+        if (!inputEl.value && savedId) inputEl.value = savedId;
         var subId = parseInt(inputEl.value);
         if (!subId) {
             document.getElementById('myActiveTripsList').innerHTML = '<div style="font-size:12px;color:#b45309;background:#fffbeb;padding:8px;border-radius:8px;text-align:center;">أدخل رقم معرفك في الخانة أعلاه واضغط <b>تحديث</b> لإظهار رحلاتك وزر الحذف.</div>';
@@ -393,16 +217,6 @@
                         '<button class="btn-red" onclick="deleteTrip(' + t.id + ')">🗑️ حذف الرحلة</button></div>';
                 }).join('');
         });
-
-        fetch('/api/bookings').then(function(r) { return r.json(); }).then(function(data) {
-            var myB = data.filter(function(b) { return b.sub_id === subId; });
-            var tbody = document.getElementById('bookingsTableBody');
-            if (myB.length === 0) { tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">لا يوجد ركاب</td></tr>'; return; }
-            tbody.innerHTML = myB.map(function(b, idx) {
-                return '<tr><td colspan="3"><b>' + (idx + 1) + '. ' + b.customer_name + '</b> (' + b.customer_phone + ')</td><td>' + b.payment_status + '</td></tr>';
-            }).join('');
-        });
-    }
 
         fetch('/api/bookings').then(function(r) { return r.json(); }).then(function(data) {
             var myB = data.filter(function(b) { return b.sub_id === subId; });
@@ -447,7 +261,11 @@
             var b = document.getElementById('subResult'); b.style.display = 'block';
             b.style.background = res.ok ? '#dcfce7' : '#fee2e2';
             b.innerHTML = res.ok ? '✅ ' + res.d.message : '❌ ' + res.d.error;
-            if (res.ok) { document.getElementById('drvId').value = res.d.assigned_id; loadTrips(); }
+            if (res.ok) {
+                localStorage.setItem('abshirou_sub_id', res.d.assigned_id);
+                document.getElementById('drvId').value = res.d.assigned_id;
+                loadTrips();
+            }
         });
     }
 
@@ -458,13 +276,9 @@
         });
     }
 
-    setTimeout(function() {
-        var sp = document.getElementById('splashScreen');
-        if (sp) { sp.style.opacity = '0'; setTimeout(function() { sp.style.display = 'none'; }, 600); }
-    }, 2500);
-
-    populateCities();
     loadTrips();
 </script>
 </body>
 </html>
+
+   
