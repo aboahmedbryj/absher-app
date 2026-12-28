@@ -112,8 +112,7 @@
                 <button class="btn-gold" onclick="submitRating()">إرسال التقييم الآن</button>
                 <div id="rateResult" class="res-box"></div>
             </div>
-        </div>
-        <div id="driverSection" style="display:none;">
+            <div id="driverSection" style="display:none;">
             <div class="card">
                 <h4 class="card-title">📋 كشف الركاب المسجلين (اضغط على الاسم للتفاصيل):</h4>
                 <div style="display:flex; gap:6px; margin-bottom:8px;">
@@ -179,12 +178,7 @@
                 <input type="text" id="subTxId" placeholder="رقم عملية التحويل في شام كاش">
                 <button class="btn-gold" onclick="activateSub()">تفعيل فوري (30 يوماً)</button>
                 <div id="subResult" class="res-box"></div>
-            </div>
-        </div>
-    </div>
-    <div class="footer">تطوير وتشغيل <strong>Faradoramastech</strong></div>
-</div>
-<script>
+            </div><script>
     var SYRIAN_CITIES = ["دمشق", "ريف دمشق", "حلب", "حمص", "حماة", "اللاذقية", "طرطوس", "إدلب", "دير الزور", "الرقة", "الحسكة", "درعا", "السويداء", "القنيطرة"];
     var currentAcc = '', currentQr = '', drvQrBase64 = '', subQrBase64 = '', allTrips = [], companyInfo = {};
 
@@ -339,7 +333,6 @@
             }).join('');
         });
     }
-
     function deleteTrip(tripId) {
         fetch('/api/trips/delete', { method: 'POST', body: JSON.stringify({ trip_id: tripId, sub_id: document.getElementById('drvId').value }) })
         .then(function(r) { return r.json(); }).then(function(res) { alert(res.message || res.error); loadTrips(); loadDriverBookings(); });
@@ -349,3 +342,33 @@
         fetch('/api/trips/add', { method: 'POST', body: JSON.stringify({
             sub_id: document.getElementById('drvId').value, vehicle_type: document.getElementById('drvVehicleCat').value,
             origin: document.getElementById('drvOrigin').value, destination: document.getElementById('drvDest').value,
+            departure_time: document.getElementById('drvDepartureTime').value, available_seats: document.getElementById('drvSeats').value,
+            base_price: document.getElementById('drvPrice').value, light_parcel_price: document.getElementById('drvLightParcelPrice').value,
+            price_per_kg: document.getElementById('drvPricePerKg').value, qr_image: drvQrBase64
+        })}).then(function(r) { return r.json().then(function(d) { return { ok: r.ok, d: d }; }); }).then(function(res) {
+            var b = document.getElementById('addResult'); b.style.display = 'block';
+            b.style.background = res.ok ? '#dcfce7' : '#fee2e2';
+            b.innerHTML = res.ok ? '✅ ' + res.d.message : '❌ ' + res.d.error;
+            if (res.ok) { loadTrips(); loadDriverBookings(); }
+        });
+    }
+
+    function activateSub() {
+        fetch('/api/subscribe', { method: 'POST', body: JSON.stringify({
+            sub_id: document.getElementById('subNewId').value, subscriber_type: document.getElementById('subAccountType').value,
+            name: document.getElementById('subNewName').value, national_id: document.getElementById('subNationalId').value,
+            phone: document.getElementById('subNewPhone').value, vehicle_category: document.getElementById('subVehicleType').value,
+            vehicles_count: document.getElementById('vehiclesCount').value, shamcash_account: document.getElementById('subShamCashAcc').value,
+            tx_id: document.getElementById('subTxId').value, qr_image: subQrBase64
+        })}).then(function(r) { return r.json().then(function(d) { return { ok: r.ok, d: d }; }); }).then(function(res) {
+            var b = document.getElementById('subResult'); b.style.display = 'block';
+            b.style.background = res.ok ? '#dcfce7' : '#fee2e2';
+            b.innerHTML = res.ok ? '✅ ' + res.d.message : '❌ ' + res.d.error;
+        });
+    }
+
+    populateCities();
+    loadTrips();
+</script>
+</body>
+</html>
