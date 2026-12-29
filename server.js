@@ -169,7 +169,6 @@ const server = http.createServer(function(req, res) {
             res.writeHead(201);
             return res.end(JSON.stringify({ message: "تم نشر رحلتك وحفظ نقطة الانطلاق والموعد بنجاح!" }));
         }
-
         if (req.method === 'POST' && req.url === '/api/trips/notify') {
             const trip = db.trips.find(function(t) { return t.id === parseInt(data.trip_id) && t.sub_id === parseInt(data.sub_id); });
             if (!trip) {
@@ -210,10 +209,51 @@ const server = http.createServer(function(req, res) {
             return res.end(JSON.stringify({ message: "شكراً لتقييمك! أصبح تقييم السائق الآن: ⭐ " + trip.rating }));
         }
 
+        if (req.method === 'POST' && req.url === '/api/trips/book') {
+            const trip = db.trips.find(function(t) { return t.id === parseInt(data.trip_id); });
+            if (!trip) { res.writeHead(400); return res.end(JSON.stringify({ error: "الرحلة غير موجودة أو انتهى وقتها" })); }
+            if (data.booking_type === 'seat' && trip.available_seats <= 0) { res.writeHead(400); return res.end(JSON.stringify({ error: "اكتملت المقاعد" })); }
+            if (!data.customer_phone) { res.writeHead(400); return res.end(JSON.stringify({ error: "يرجى إدخال رقم هاتف الراكب" })); }
+
+            const isPaidShamCash = data.pay_method === 'shamcash';
+            if (isPaidShamCash) {
+                if (!data.tx_reference) { res.writeHead(400); return res.end(JSON.stringify({ error: "يرجى إدخال رقم إشعار شام كاش" })); }
+                const cleanRef = data.tx_reference.trim().toUpperCase();
+                if (db.used_transactions.includes(cleanRef)) { res.writeHead(400); return res.end(JSON.stringify({ error: "رقم الإشعار مستخدم مسبقاً!" })); }
+                db.used_transactions.push(cleanRef);
+            }
+
+            let finalPrice = trip.base_price;
+            let bookingLabel = "مقعد راكب";
+            if (data.booking_type === 'light_parcel') { finalPrice = trip.light_parcel_price; bookingLabel = "أمانة خفيفة"; }
+            else if (data.booking_type === 'heavy_parcel') { const kg = parseFloat(data.weight_kg) || 1; finalPrice = trip.price_per_kg * kg; bookingLabel = "شحن (" + kg + " كغ)"; }
+
+            if (data.promo_code && promoCodes[data.promo_code]) finalPrice -= finalPrice * promoCodes[data.promo_code];
+            if (data.booking_type === 'seat') trip.available_seats--;
+
+            db.bookings.push({
+                booking_id: db.bookings.length + 1,
+                trip_id: trip.id,
+                sub_id: trip.sub_id,
+                customer_name: data.customer_name,
+                customer_phone: data.customer_phone,
+                location_url: data.location_url || "",
+                location_note: data.location_note || "",
+                type: bookingLabel,
+                amount: finalPrice,
+                is_paid: isPaidShamCash,
+                payment_status: isPaidShamCash ? "✅ مدفوع شام كاش (" + data.tx_reference + ")" : "💵 كاش عند الركوب"
+            });
+            saveDB();
+            syncToGoogleDrive({ action: "حجز_جديد", driver: trip.driver_name, customer_name: data.customer_name, customer_phone: data.customer_phone, type: bookingLabel, amount: finalPrice, tx_reference: data.tx_reference || "كاش" });
+
             res.writeHead(200);
             return res.end(JSON.stringify({
-                status: "تم تأكيد الحجز بنجاح", driver_name: trip.driver_name, driver_phone: trip.driver_phone,
-                payment_info: isPaidShamCash ? "شام كاش (إشعار: " + data.tx_reference + ")" : "نقداً (كاش) للسائق", final_price: finalPrice
+                status: "تم تأكيد الحجز بنجاح",
+                driver_name: trip.driver_name,
+                driver_phone: trip.driver_phone,
+                payment_info: isPaidShamCash ? "شام كاش (إشعار: " + data.tx_reference + ")" : "نقداً (كاش) للسائق",
+                final_price: finalPrice
             }));
         }
 
