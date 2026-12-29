@@ -338,7 +338,7 @@ const server = http.createServer(function(req, res) {
             return res.end(JSON.stringify({ message: "تم حجز الطلب باسمك! يمكنك الآن التواصل مع العميل والتوجه لموقعه." }));
         }
 
-        if (req.method === 'POST' && req.url === '/api/orders/delete') {
+                if (req.method === 'POST' && req.url === '/api/orders/delete') {
             const orderId = parseInt(data.order_id);
             db.service_orders = db.service_orders.filter(function(o) { return o.id !== orderId; });
             saveDB();
