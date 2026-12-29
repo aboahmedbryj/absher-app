@@ -210,3 +210,19 @@ const server = http.createServer(function(req, res) {
             return res.end(JSON.stringify({ message: "شكراً لتقييمك! أصبح تقييم السائق الآن: ⭐ " + trip.rating }));
         }
 
+            res.writeHead(200);
+            return res.end(JSON.stringify({
+                status: "تم تأكيد الحجز بنجاح", driver_name: trip.driver_name, driver_phone: trip.driver_phone,
+                payment_info: isPaidShamCash ? "شام كاش (إشعار: " + data.tx_reference + ")" : "نقداً (كاش) للسائق", final_price: finalPrice
+            }));
+        }
+
+        res.writeHead(404);
+        res.end(JSON.stringify({ error: "Not found" }));
+    });
+});
+
+const PORT = process.env.PORT || 8080;
+server.listen(PORT, function() {
+    console.log("🚀 سيرفر أبشروا يعمل الآن على المنفذ: " + PORT);
+});
