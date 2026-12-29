@@ -98,7 +98,7 @@ const server = http.createServer(function(req, res) {
         }));
     }
 
-     (req.method === 'GET' && req.url === '/api/bookings') {
+     if(req.method === 'GET' && req.url === '/api/bookings') {
         res.writeHead(200);
         return res.end(JSON.stringify(db.bookings));
     }if
