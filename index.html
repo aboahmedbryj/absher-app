@@ -107,6 +107,7 @@
                 </select>
                 <input type="number" id="parcelWeight" style="display:none;" min="1" value="5" placeholder="الوزن بالكيلوغرام">
                 <select id="payMethod" onchange="toggleShamCashPay()">
+                                    <select id="payMethod" onchange="toggleShamCashPay()">
                     <option value="cash">💵 كاش عند الركوب</option>
                     <option value="shamcash">💳 شام كاش (Sham Cash)</option>
                 </select>
@@ -212,7 +213,7 @@
                 <div id="totalSubDisplay" class="total-calc">المطلوب الآن: 0 ل.س (21 يوماً مجاناً)</div>
 
                 <div id="paidShamCashSection" class="shamcash-box" style="display:none;">
-                    <div>حساب الشركة في <b>شام كاش</b>:<br><strong id="compAccDisplay">0999-888-777</strong></div>
+                    <div>حساب الشركة في <b>شام كاش</b>:<br><strong id="compAccDisplay"></strong></div>
                     <img id="companyQrPreview" class="qr-img" src="" alt="باركود الشركة">
                     <a class="dl-btn" onclick="downloadQr('companyQrPreview')">📥 حفظ باركود الشركة</a>
                     <input type="text" id="subTxId" placeholder="رقم عملية التحويل في شام كاش" style="background:#fff;">
@@ -250,6 +251,8 @@
 
     function encodeImage(input, target) {
         var file = input.files[0];
+    function encodeImage(input, target) {
+        var file = input.files[0];
         if (!file) return;
         var reader = new FileReader();
         reader.onloadend = function() {
@@ -262,122 +265,147 @@
 
     function downloadQr(imgId) {
         var img = document.getElementById(imgId);
-        if (img && img.src) window.open(img.src, '_blank');
+        if (!img || !img.src) return;
+        var a = document.createElement('a');
+        a.href = img.src;
+        a.download = 'shamcash_qr.png';
+        a.click();
     }
 
-    function getQrUrl(customImg, acc) {
-        if (customImg && customImg.length > 20) return customImg;
-        return 'https://qrserver.com' + encodeURIComponent('ShamCash:' + acc);
+    function switchTab(tab) {
+        document.getElementById('passengerSection').style.display = (tab === 'passenger') ? 'block' : 'none';
+        document.getElementById('driverSection').style.display = (tab === 'driver') ? 'block' : 'none';
+        document.getElementById('subSection').style.display = (tab === 'sub') ? 'block' : 'none';
+        document.getElementById('tabPass').className = (tab === 'passenger') ? 'tab active' : 'tab';
+        document.getElementById('tabDriv').className = (tab === 'driver') ? 'tab active' : 'tab';
+        document.getElementById('tabSub').className = (tab === 'sub') ? 'tab active' : 'tab';
+        if (tab === 'driver') loadDriverBookings();
     }
 
-    function switchTab(m) {
-        document.getElementById('passengerSection').style.display = (m === 'passenger') ? 'block' : 'none';
-        document.getElementById('driverSection').style.display = (m === 'driver') ? 'block' : 'none';
-        document.getElementById('subSection').style.display = (m === 'sub') ? 'block' : 'none';
-        document.getElementById('tabPass').className = (m === 'passenger') ? 'tab active' : 'tab';
-        document.getElementById('tabDriv').className = (m === 'driver') ? 'tab active' : 'tab';
-        document.getElementById('tabSub').className = (m === 'sub') ? 'tab active' : 'tab';
-        if (m === 'passenger') loadTrips();
-        if (m === 'driver') loadDriverBookings();
+    function toggleWeightInput() {
+        var type = document.getElementById('bookType').value;
+        document.getElementById('parcelWeight').style.display = (type === 'heavy_parcel') ? 'block' : 'none';
+    }
+
+    function toggleShamCashPay() {
+        var method = document.getElementById('payMethod').value;
+        document.getElementById('shamCashPayDetails').style.display = (method === 'shamcash') ? 'block' : 'none';
     }
 
     function togglePlanMode() {
-        var isFree = (document.getElementById('subPlanMode').value === 'free21');
-        document.getElementById('paidShamCashSection').style.display = isFree ? 'none' : 'block';
+        var mode = document.getElementById('subPlanMode').value;
+        document.getElementById('paidShamCashSection').style.display = (mode === 'paid30') ? 'block' : 'none';
         calculateSubTotal();
     }
 
     function calculateSubTotal() {
-        var isFree = (document.getElementById('subPlanMode').value === 'free21');
-        var t = document.getElementById('subVehicleType').value;
-        var c = parseInt(document.getElementById('vehiclesCount').value) || 1;
-        var basePrice = (t === 'car') ? 2000 : ((t === 'microbus') ? 2500 : 3000);
-        var total = basePrice * c;
-        if (remainingPromo > 0) total = Math.round(total * 0.85);
-        document.getElementById('totalSubDisplay').innerText = isFree
-            ? 'المطلوب الآن: 0 ل.س (21 يوماً مجاناً بمناسبة الانطلاق)'
-            : 'الإجمالي شهرياً بعد خصم 15%: ' + total.toLocaleString() + ' ل.س';
+        var mode = document.getElementById('subPlanMode').value;
+        var vType = document.getElementById('subVehicleType').value;
+        var count = parseInt(document.getElementById('vehiclesCount').value) || 1;
+        var display = document.getElementById('totalSubDisplay');
+        if (mode === 'free21') {
+            display.innerHTML = 'المطلوب الآن: 0 ل.س (21 يوماً مجاناً)';
+            return;
+        }
+        var base = (vType === 'car') ? 2000 : (vType === 'microbus' ? 2500 : 3000);
+        var total = Math.round(base * count * 0.85);
+        display.innerHTML = 'المطلوب بعد خصم 15%: ' + total.toLocaleString() + ' ل.س';
     }
 
-    function toggleWeightInput() {
-        document.getElementById('parcelWeight').style.display = (document.getElementById('bookType').value === 'heavy_parcel') ? 'block' : 'none';
-    }
-
-    function toggleShamCashPay() {
-        var isSham = (document.getElementById('payMethod').value === 'shamcash');
-        document.getElementById('shamCashPayDetails').style.display = isSham ? 'block' : 'none';
-        document.getElementById('driverShamCashAcc').innerText = currentAcc;
-        if (isSham) document.getElementById('driverQrPreview').src = getQrUrl(currentQr, currentAcc);
-    }
-
-    function loadTrips() {
-        var o = document.getElementById('filterOrigin').value;
-        var d = document.getElementById('filterDest').value;
-        fetch('/api/init').then(function(r) { return r.json(); }).then(function(res) {
-            allTrips = res.trips;
-            companyInfo = res.company;
-            remainingPromo = (typeof res.remaining_promo === 'number') ? res.remaining_promo : 500;
-            document.getElementById('promoCounterBadge').innerText = 'المتبقي من عرض أول 500 مشترك: ' + remainingPromo + ' مقعد';
-            document.getElementById('compAccDisplay').innerText = companyInfo.account_id;
-            document.getElementById('companyQrPreview').src = getQrUrl(companyInfo.qr_image, companyInfo.account_id);
-
-            var data = allTrips;
-            if (o) data = data.filter(function(t) { return t.origin === o; });
-            if (d) data = data.filter(function(t) { return t.destination === d; });
-            var html = (data.length === 0) ? '<div class="card" style="text-align:center;color:#64748b;">لا توجد رحلات متاحة حالياً.</div>' : '';
-            for (var i = 0; i < data.length; i++) {
-                var t = data[i];
-                var timeStr = t.departure_time ? t.departure_time.replace('T', ' 🕒 ') : 'حسب التنسيق';
-                var fromText = t.origin + (t.origin_detail ? ' (' + t.origin_detail + ')' : '');
-                var toText = t.destination + (t.destination_detail ? ' (' + t.destination_detail + ')' : '');
-                html += '<div class="card"><div style="display:flex;justify-content:space-between;"><strong>' + t.driver_name + ' ⭐' + (t.rating || 5) + '</strong><span style="color:#15803d;font-weight:bold;">' + t.base_price + ' ل.س</span></div>' +
-                    '<div style="font-size:12px;color:#0284c7;margin:4px 0;">' + t.vehicle_type + ' • 📞 ' + t.driver_phone + '</div>' +
-                    '<div style="font-size:12px;color:#b45309;font-weight:bold;">📅 الموعد: ' + timeStr + '</div>' +
-                    '<div style="margin:6px 0;font-size:13.5px;">📍 <b>' + fromText + '</b> ⬅️ <b>' + toText + '</b></div>' +
-                    '<div style="display:flex;justify-content:space-between;align-items:center;"><span>💺 المتاح: <b>' + t.available_seats + '</b></span>' +
-                    '<div style="display:flex;gap:6px;"><button style="width:auto;padding:6px 10px;background:#d97706;" onclick="openRating(' + t.id + ')">⭐ قيّم</button>' +
-                    '<button style="width:auto;padding:6px 14px;" onclick="openBooking(' + t.id + ')">حجز</button></div></div></div>';
-            }
-            document.getElementById('tripsList').innerHTML = html;
-        });
-    }
-
-    function openBooking(id) {
-        var t = allTrips.find(function(x) { return x.id === id; });
-        if (!t) return;
-        currentAcc = t.shamcash_account;
-        currentQr = t.qr_image || '';
+    function selectTrip(tripId) {
+        var trip = allTrips.find(function(t) { return t.id === tripId; });
+        if (!trip) return;
+        document.getElementById('selectedTripId').value = trip.id;
+        document.getElementById('selectedTripTitle').innerText = 'حجز رحلة: ' + trip.origin + ' ⬅️ ' + trip.destination;
+        document.getElementById('driverShamCashAcc').innerText = trip.shamcash_account || 'غير متوفر - يرجى الدفع كاش';
+        var qrImg = document.getElementById('driverQrPreview');
+        if (trip.qr_image) { qrImg.src = trip.qr_image; qrImg.style.display = 'block'; }
+        else { qrImg.style.display = 'none'; }
         document.getElementById('bookingForm').style.display = 'block';
-        document.getElementById('ratingForm').style.display = 'none';
-        document.getElementById('selectedTripId').value = id;
-        document.getElementById('selectedTripTitle').innerText = 'حجز مع: ' + t.driver_name;
-        toggleShamCashPay();
-    }
-
-    function openRating(id) {
-        var t = allTrips.find(function(x) { return x.id === id; });
-        if (!t) return;
         document.getElementById('ratingForm').style.display = 'block';
-        document.getElementById('bookingForm').style.display = 'none';
-        document.getElementById('rateTripId').value = id;
-    }
-
-    function submitRating() {
-        fetch('/api/trips/rate', { method: 'POST', body: JSON.stringify({ trip_id: document.getElementById('rateTripId').value, stars: document.getElementById('rateStars').value }) })
-        .then(function(r) { return r.json(); }).then(function(res) { alert(res.message); document.getElementById('ratingForm').style.display = 'none'; loadTrips(); });
+        document.getElementById('rateTripId').value = trip.id;
+        document.getElementById('bookingForm').scrollIntoView({ behavior: 'smooth' });
     }
 
     function confirmBooking() {
-        fetch('/api/trips/book', { method: 'POST', body: JSON.stringify({
-            trip_id: document.getElementById('selectedTripId').value, customer_name: document.getElementById('custName').value || 'راكب',
-            customer_phone: document.getElementById('custPhone').value, booking_type: document.getElementById('bookType').value,
-            weight_kg: document.getElementById('parcelWeight').value, pay_method: document.getElementById('payMethod').value,
-            tx_reference: document.getElementById('txReference').value, promo_code: document.getElementById('promoCode').value.trim().toUpperCase()
-        })}).then(function(r) { return r.json().then(function(d) { return { ok: r.ok, d: d }; }); }).then(function(res) {
+        fetch('/api/book', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                trip_id: document.getElementById('selectedTripId').value,
+                customer_name: document.getElementById('custName').value,
+                customer_phone: document.getElementById('custPhone').value,
+                book_type: document.getElementById('bookType').value,
+                parcel_weight: document.getElementById('parcelWeight').value,
+                pay_method: document.getElementById('payMethod').value,
+                tx_reference: document.getElementById('txReference').value,
+                promo_code: document.getElementById('promoCode').value
+            })
+        }).then(function(r) { return r.json().then(function(d) { return { ok: r.ok, d: d }; }); })
+        .then(function(res) {
             var b = document.getElementById('bookResult'); b.style.display = 'block';
             b.style.background = res.ok ? '#dcfce7' : '#fee2e2';
-            b.innerHTML = res.ok ? '✅ تم الحجز! المبلغ: <b>' + res.d.final_price + ' ل.س</b>' : '❌ ' + res.d.error;
+            b.innerHTML = res.ok ? '✅ ' + res.d.message : '❌ ' + res.d.error;
             if (res.ok) loadTrips();
+        });
+    }
+
+    function submitRating() {
+        fetch('/api/rate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                trip_id: document.getElementById('rateTripId').value,
+                stars: document.getElementById('rateStars').value
+            })
+        }).then(function(r) { return r.json(); }).then(function(res) {
+            alert(res.message || 'تم إرسال تقييمك بنجاح');
+            document.getElementById('ratingForm').style.display = 'none';
+        });
+    }
+
+    function loadTrips() {
+        var orig = document.getElementById('filterOrigin').value;
+        var dest = document.getElementById('filterDest').value;
+        fetch('/api/init').then(function(r) { return r.json(); }).then(function(res) {
+            companyInfo = res.company || {};
+            if (companyInfo.account_id) document.getElementById('compAccDisplay').innerText = companyInfo.account_id;
+            if (companyInfo.qr_image) document.getElementById('companyQrPreview').src = companyInfo.qr_image;
+            if (typeof res.remaining_promo !== 'undefined') {
+                document.getElementById('promoCounterBadge').innerText = 'المتبقي من العرض: ' + res.remaining_promo + ' مقعد';
+            }
+
+            var rawTrips = res.trips || [];
+            allTrips = rawTrips.filter(function(t) {
+                if (!t || t.is_demo === true) return false;
+                var dName = (t.driver_name || '').trim();
+                if (dName.includes('تجريبي') || dName.includes('وهمي') || dName.toLowerCase().includes('test') || dName.toLowerCase().includes('demo')) return false;
+                return true;
+            });
+
+            var filtered = allTrips.filter(function(t) {
+                return (!orig || t.origin === orig) && (!dest || t.destination === dest);
+            });
+
+            var listEl = document.getElementById('tripsList');
+            if (filtered.length === 0) {
+                listEl.innerHTML = '<div class="card" style="text-align:center; color:#64748b; font-size:13px;">لا توجد رحلات منشورة حالياً في هذا المسار.<br>يمكن للسائقين نشر رحلاتهم مباشرة من تبويب <b>السائق والركاب</b>.</div>';
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(function(t) {
+                var timeStr = t.departure_time ? t.departure_time.replace('T', ' 🕒 ') : 'غير محدد';
+                var driverLabel = t.driver_name ? '👤 ' + t.driver_name + ' • ' : '';
+                return '<div class="card">' +
+                    '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">' +
+                    '<strong style="color:#0f172a; font-size:14px;">📍 ' + t.origin + ' ⬅️ ' + t.destination + '</strong>' +
+                    '<span style="background:#e0f2fe; color:#0369a1; padding:2px 8px; border-radius:6px; font-size:11px; font-weight:bold;">' + (t.vehicle_type || 'مركبة') + '</span>' +
+                    '</div>' +
+                    '<div style="font-size:12px; color:#475569; margin-bottom:6px;">' + driverLabel + '📅 الانطلاق: <b>' + timeStr + '</b></div>' +
+                    '<div style="font-size:12px; color:#0f172a; margin-bottom:8px;">💺 المقاعد: <b>' + t.available_seats + '</b> • 💵 السعر: <b>' + Number(t.base_price || 0).toLocaleString() + ' ل.س</b></div>' +
+                    '<button onclick="selectTrip(' + t.id + ')">احجز مقعد أو أمانة الآن</button>' +
+                    '</div>';
+            }).join('');
         });
     }
 
@@ -393,12 +421,16 @@
         localStorage.setItem('abshirou_sub_id', subId);
 
         fetch('/api/init').then(function(r) { return r.json(); }).then(function(res) {
-            allTrips = res.trips;
-            var myTrips = allTrips.filter(function(t) { return t.sub_id === subId; });
+            allTrips = res.trips || [];
+            var myTrips = allTrips.filter(function(t) { return Number(t.sub_id) === subId; });
             document.getElementById('myActiveTripsList').innerHTML = myTrips.length === 0
                 ? '<div style="font-size:12px;color:#64748b;text-align:center;">لا توجد رحلات منشورة حالياً لهذا المعرف.</div>'
                 : myTrips.map(function(t) {
                     var timeStr = t.departure_time ? t.departure_time.replace('T', ' 🕒 ') : '';
+               
+    
+                    return '<div style="background:#f1f5f9;border:1px solid #cbd5e1;padding:10px;border-radius:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;font-size:12.5px;">' +
+                                            var timeStr = t.departure_time ? t.departure_time.replace('T', ' 🕒 ') : '';
                     return '<div style="background:#f1f5f9;border:1px solid #cbd5e1;padding:10px;border-radius:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;font-size:12.5px;">' +
                         '<div><strong>📍 ' + t.origin + ' ⬅️ ' + t.destination + '</strong><br><span style="color:#64748b;font-size:11px;">📅 ' + timeStr + '</span></div>' +
                         '<button class="btn-red" onclick="deleteTrip(' + t.id + ')">🗑️ حذف الرحلة</button></div>';
@@ -406,7 +438,7 @@
         });
 
         fetch('/api/bookings').then(function(r) { return r.json(); }).then(function(data) {
-            var myB = data.filter(function(b) { return b.sub_id === subId; });
+            var myB = (data || []).filter(function(b) { return Number(b.sub_id) === subId; });
             var tbody = document.getElementById('bookingsTableBody');
             if (myB.length === 0) {
                 tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">لا يوجد ركاب</td></tr>';
@@ -419,19 +451,32 @@
     }
 
     function deleteTrip(tripId) {
-        fetch('/api/trips/delete', { method: 'POST', body: JSON.stringify({ trip_id: tripId, sub_id: document.getElementById('drvId').value }) })
-        .then(function(r) { return r.json(); }).then(function(res) { alert(res.message || res.error); loadTrips(); loadDriverBookings(); });
+        if (!confirm('هل أنت متأكد من حذف هذه الرحلة نهائياً؟')) return;
+        fetch('/api/trips/delete', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ trip_id: tripId, sub_id: document.getElementById('drvId').value })
+        })
+        .then(function(r) { return r.json(); }).then(function(res) {
+            alert(res.message || res.error || 'تم حذف الرحلة بنجاح');
+            loadTrips();
+            loadDriverBookings();
+        });
     }
 
     function addTrip() {
-        fetch('/api/trips/add', { method: 'POST', body: JSON.stringify({
-            sub_id: document.getElementById('drvId').value, vehicle_type: document.getElementById('drvVehicleCat').value,
-            origin: document.getElementById('drvOrigin').value, origin_detail: document.getElementById('drvOriginDetail').value,
-            destination: document.getElementById('drvDest').value, destination_detail: document.getElementById('drvDestDetail').value,
-            departure_time: document.getElementById('drvDepartureTime').value, available_seats: document.getElementById('drvSeats').value,
-            base_price: document.getElementById('drvPrice').value, light_parcel_price: document.getElementById('drvLightParcelPrice').value,
-            price_per_kg: document.getElementById('drvPricePerKg').value, qr_image: drvQrBase64
-        })}).then(function(r) { return r.json().then(function(d) { return { ok: r.ok, d: d }; }); }).then(function(res) {
+        fetch('/api/trips/add', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                sub_id: document.getElementById('drvId').value, vehicle_type: document.getElementById('drvVehicleCat').value,
+                origin: document.getElementById('drvOrigin').value, origin_detail: document.getElementById('drvOriginDetail').value,
+                destination: document.getElementById('drvDest').value, destination_detail: document.getElementById('drvDestDetail').value,
+                departure_time: document.getElementById('drvDepartureTime').value, available_seats: document.getElementById('drvSeats').value,
+                base_price: document.getElementById('drvPrice').value, light_parcel_price: document.getElementById('drvLightParcelPrice').value,
+                price_per_kg: document.getElementById('drvPricePerKg').value, qr_image: drvQrBase64
+            })
+        }).then(function(r) { return r.json().then(function(d) { return { ok: r.ok, d: d }; }); }).then(function(res) {
             var b = document.getElementById('addResult'); b.style.display = 'block';
             b.style.background = res.ok ? '#dcfce7' : '#fee2e2';
             b.innerHTML = res.ok ? '✅ ' + res.d.message : '❌ ' + res.d.error;
@@ -440,14 +485,18 @@
     }
 
     function activateSub() {
-        fetch('/api/subscribe', { method: 'POST', body: JSON.stringify({
-            plan_mode: document.getElementById('subPlanMode').value,
-            sub_id: document.getElementById('subNewId').value, subscriber_type: document.getElementById('subAccountType').value,
-            name: document.getElementById('subNewName').value, national_id: document.getElementById('subNationalId').value,
-            phone: document.getElementById('subNewPhone').value, vehicle_category: document.getElementById('subVehicleType').value,
-            vehicles_count: document.getElementById('vehiclesCount').value, shamcash_account: document.getElementById('subShamCashAcc').value,
-            tx_id: document.getElementById('subTxId').value, qr_image: subQrBase64
-        })}).then(function(r) { return r.json().then(function(d) { return { ok: r.ok, d: d }; }); }).then(function(res) {
+        fetch('/api/subscribe', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                plan_mode: document.getElementById('subPlanMode').value,
+                sub_id: document.getElementById('subNewId').value, subscriber_type: document.getElementById('subAccountType').value,
+                name: document.getElementById('subNewName').value, national_id: document.getElementById('subNationalId').value,
+                phone: document.getElementById('subNewPhone').value, vehicle_category: document.getElementById('subVehicleType').value,
+                vehicles_count: document.getElementById('vehiclesCount').value, shamcash_account: document.getElementById('subShamCashAcc').value,
+                tx_id: document.getElementById('subTxId').value, qr_image: subQrBase64
+            })
+        }).then(function(r) { return r.json().then(function(d) { return { ok: r.ok, d: d }; }); }).then(function(res) {
             var b = document.getElementById('subResult'); b.style.display = 'block';
             b.style.background = res.ok ? '#dcfce7' : '#fee2e2';
             b.innerHTML = res.ok ? '✅ ' + res.d.message : '❌ ' + res.d.error;
@@ -460,7 +509,11 @@
     }
 
     function updateCompanyQr() {
-        fetch('/api/company/qr', { method: 'POST', body: JSON.stringify({ account_id: document.getElementById('adminCompAcc').value, qr_image: compQrBase64 }) })
+        fetch('/api/company/qr', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ account_id: document.getElementById('adminCompAcc').value, qr_image: compQrBase64 })
+        })
         .then(function(r) { return r.json(); }).then(function(res) {
             var b = document.getElementById('compResult'); b.style.display = 'block'; b.style.background = '#dcfce7'; b.innerHTML = '✅ ' + res.message; loadTrips();
         });
@@ -470,3 +523,5 @@
 </script>
 </body>
 </html>
+
+
