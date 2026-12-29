@@ -99,11 +99,13 @@ const server = http.createServer(function(req, res) {
     }
 
      if(req.method === 'GET' && req.url === '/api/bookings') {
+            if (req.method === 'GET' && req.url === '/api/bookings') {
         res.writeHead(200);
         return res.end(JSON.stringify(db.bookings));
-    }if
+    }
 
     let body = '';
+         
     req.on('data', function(chunk) { body += chunk; });
     req.on('end', function() {
         const data = body ? JSON.parse(body) : {};
