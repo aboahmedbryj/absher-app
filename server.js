@@ -98,10 +98,10 @@ const server = http.createServer(function(req, res) {
         }));
     }
 
-    if (req.method === 'GET' && req.url === '/api/bookings') {
+     (req.method === 'GET' && req.url === '/api/bookings') {
         res.writeHead(200);
         return res.end(JSON.stringify(db.bookings));
-    }
+    }if
 
     let body = '';
     req.on('data', function(chunk) { body += chunk; });
@@ -213,6 +213,31 @@ const server = http.createServer(function(req, res) {
         if (req.method === 'POST' && req.url === '/api/trips/delete') {
             const tripId = parseInt(data.trip_id);
             const subId = parseInt(data.sub_id);
+                    if (req.method === 'POST' && req.url === '/api/trips/notify') {
+            const tripId = parseInt(data.trip_id);
+            const subId = parseInt(data.sub_id);
+            const trip = db.trips.find(function(t) { return t.id === tripId && t.sub_id === subId; });
+            if (!trip) {
+                res.writeHead(403);
+                return res.end(JSON.stringify({ error: "الرحلة غير موجودة أو لا تملك صلاحية تعديلها" }));
+            }
+            let notifiedCount = 0;
+            db.bookings.forEach(function(b) {
+                if (Number(b.trip_id) === tripId) {
+                    b.trip_alert = "🚨 مرحباً " + b.customer_name + "، كابتن رحلتك (" + trip.origin + " ⬅️ " + trip.destination + ") جاهز الآن للانطلاق! يرجى التواجد في نقطة الانطلاق.";
+                    notifiedCount++;
+                }
+            });
+            saveDB();
+            res.writeHead(200);
+            return res.end(JSON.stringify({
+                message: "تم إرسال تنبيه الانطلاق الخاص حصرياً لركاب هذه الرحلة (" + notifiedCount + " راكب)!"
+            }));
+        }
+
+        if (req.method === 'POST' && req.url === '/api/trips/delete') {
+            const tripId = parseInt(data.trip_id);
+            const subId = parseInt(data.sub_id);
             const initialLen = db.trips.length;
             db.trips = db.trips.filter(function(t) { return !(t.id === tripId && t.sub_id === subId); });
             if (db.trips.length === initialLen) {
@@ -283,19 +308,10 @@ const server = http.createServer(function(req, res) {
                 return res.end(JSON.stringify({ error: "يرجى إدخال الاسم ورقم الهاتف وتفاصيل الطلب" }));
             }
             const newOrder = {
-                id: Date.now(),
-                sector: data.sector || "home_services",
-                category: data.category || "طلب عام",
-                province: data.province || "دمشق",
-                area: data.area || "",
-                customer_name: data.customer_name,
-                customer_phone: data.customer_phone,
-                details: data.details,
-                prescription_image: data.prescription_image || "",
-                location_url: data.location_url || "",
-                status: "pending",
-                provider_name: "",
-                provider_phone: ""
+                id: Date.now(), sector: data.sector || "home_services", category: data.category || "طلب عام",
+                province: data.province || "دمشق", area: data.area || "", customer_name: data.customer_name,
+                customer_phone: data.customer_phone, details: data.details, prescription_image: data.prescription_image || "",
+                location_url: data.location_url || "", status: "pending", provider_name: "", provider_phone: ""
             };
             db.service_orders.unshift(newOrder);
             saveDB();
@@ -310,14 +326,8 @@ const server = http.createServer(function(req, res) {
                 return res.end(JSON.stringify({ error: "يجب إدخال رقم معرف مشترك فعّال لقبول الطلبات" }));
             }
             const order = db.service_orders.find(function(o) { return o.id === parseInt(data.order_id); });
-            if (!order) {
-                res.writeHead(404);
-                return res.end(JSON.stringify({ error: "الطلب غير موجود" }));
-            }
-            if (order.status === "accepted") {
-                res.writeHead(400);
-                return res.end(JSON.stringify({ error: "تم استلام هذا الطلب مسبقاً من قبل مزود آخر" }));
-            }
+            if (!order) { res.writeHead(404); return res.end(JSON.stringify({ error: "الطلب غير موجود" })); }
+            if (order.status === "accepted") { res.writeHead(400); return res.end(JSON.stringify({ error: "تم استلام هذا الطلب مسبقاً من قبل مزود آخر" })); }
             order.status = "accepted";
             order.provider_name = sub.name;
             order.provider_phone = sub.phone;
