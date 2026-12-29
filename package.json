@@ -2,10 +2,13 @@
   "company_shamcash": {
     "account_id": "",
     "company_name": "Faradoramastech للتجارة والحلول الذكية",
-    "qr_image": ""
+    "qr_image": "",
+    "exchange_rate": 150
   },
   "subscribers": {},
   "trips": [],
   "bookings": [],
-  "used_transactions": []
+  "service_orders": [],
+  "used_transactions": [],
+  "downloads_count": 0
 }
