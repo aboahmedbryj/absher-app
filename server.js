@@ -69,13 +69,33 @@ function pushSseEvent(map, key, eventName, payload) {
     return true;
 }
 function cleanExpiredTrips() {
-    const now = Date.now(), before = db.trips.length;
+    const now = Date.now();
+    const beforeTrips = db.trips.length;
+    const removedTripIds = new Set();
+
     db.trips = db.trips.filter(function(t) {
+        const isActivated = t.is_active === true || t.activated === true;
+        if (isActivated) return true;
+
         if (!t.departure_time) return true;
         const ms = new Date(t.departure_time).getTime();
-        return isNaN(ms) ? true : (now - ms) < (2 * 60 * 60 * 1000);
+        if (isNaN(ms)) return true;
+
+        const expired = now >= ms;
+        if (expired) {
+            removedTripIds.add(Number(t.id));
+            return false;
+        }
+        return true;
     });
-    if (db.trips.length !== before) saveDB();
+
+    if (removedTripIds.size > 0) {
+        db.bookings = db.bookings.filter(function(b) {
+            return !removedTripIds.has(Number(b.trip_id));
+        });
+    }
+
+    if (db.trips.length !== beforeTrips) saveDB();
 }
 function syncToGoogleDrive(payload) {
     if (!GOOGLE_DRIVE_WEBHOOK) return;
@@ -87,47 +107,18 @@ function syncToGoogleDrive(payload) {
         req.on('error', function() {}); req.write(postData); req.end();
     } catch (e) {}
 }
+
 const server = http.createServer(function(req, res) {
-    function cleanExpiredTrips() {
-    const now = Date.now();
-    const beforeTrips = db.trips.length;
-    const removedTripIds = new Set();
-
-    db.trips = db.trips.filter(function(t) {
-        // إذا كانت الرحلة مفعّلة صراحةً فلا تُحذف تلقائياً أثناء التشغيل
-        const isActivated = t.is_active === true || t.activated === true;
-        if (isActivated) return true;
-
-        if (!t.departure_time) return true;
-        const ms = new Date(t.departure_time).getTime();
-        if (isNaN(ms)) return true;
-
-        // حذف تلقائي بعد انقضاء وقت الانطلاق إذا لم تكن مفعّلة
-        const expired = now >= ms;
-        if (expired) {
-            removedTripIds.add(Number(t.id));
-            return false;
-        }
-        return true;
-    });
-            const reqUrl = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
+    cleanExpiredTrips();
+    const reqUrl = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
     const pathname = reqUrl.pathname;
-        
-
-    if (removedTripIds.size > 0) {
-        db.bookings = db.bookings.filter(function(b) {
-            return !removedTripIds.has(Number(b.trip_id));
-        });
-    }
-
-    if (db.trips.length !== beforeTrips) saveDB();
-}
 
     if (req.method === 'GET' && pathname === '/api/init') {
         const remainingPromo = Math.max(0, 500 - Object.keys(db.subscribers).length);
         return sendJson(res, 200, { company: db.company_shamcash, trips: db.trips, orders: db.service_orders, remaining_promo: remainingPromo });
     }
-    if (req.method === 'GET' && pathname === '/api/bookings') {
+
+        if (req.method === 'GET' && pathname === '/api/bookings') {
         const p = normalizePhone(reqUrl.searchParams.get('phone')), t = Number(reqUrl.searchParams.get('trip_id')), s = Number(reqUrl.searchParams.get('sub_id'));
         let list = db.bookings;
         if (p) list = list.filter(function(b) { return normalizePhone(b.customer_phone) === p; });
