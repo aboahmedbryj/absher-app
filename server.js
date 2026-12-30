@@ -4,22 +4,27 @@ const fs = require('fs');
 const path = require('path');
 
 const DB_FILE = 'database.json';
-const GOOGLE_DRIVE_WEBHOOK = "https://google.com";
+const GOOGLE_DRIVE_WEBHOOK = process.env.GOOGLE_DRIVE_WEBHOOK || '';
 
-// أسعار الباقات بالدولار الأمريكي ($)
 const USD_FEES = {
-    home: 1,        // المنازل والعائلات (1$ = 150 ل.س جديدة)
-    moto: 2,        // مندوب موتور (2$ = 300 ل.س جديدة)
-    local_van: 5,   // سيارة داخلية / سرفيس / صهريج / غاز (5$ = 750 ل.س جديدة)
-    truck_bus: 8,   // شاحنة مواد بناء / باص سفر (8$ = 1,200 ل.س جديدة)
-    office: 15      // مكتب شحن / مقاولات / نقل (15$ = 2,250 ل.س جديدة)
+    home: 1,
+    moto: 2,
+    local_van: 5,
+    truck_bus: 8,
+    office: 15
+};
+
+const promoCodes = {
+    ABSHER10: 0.10,
+    WELCOME: 0.15,
+    ABSHIROU15: 0.15
 };
 
 let db = {
     company_shamcash: {
-        account_id: "",
-        company_name: "Faradoramastech للتجارة والحلول الذكية",
-        qr_image: "",
+        account_id: '',
+        company_name: 'Faradoramastech للتجارة والحلول الذكية',
+        qr_image: '',
         exchange_rate: 150
     },
     subscribers: {},
@@ -28,27 +33,22 @@ let db = {
     service_orders: [],
     used_transactions: []
 };
-
 if (fs.existsSync(DB_FILE)) {
     try {
         const loaded = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
         if (loaded && typeof loaded === 'object') {
             db = Object.assign(db, loaded);
-            db.subscribers = db.subscribers && typeof db.subscribers === 'object' ? db.subscribers : {};
-            db.trips = Array.isArray(db.trips) ? db.trips : [];
-            db.bookings = Array.isArray(db.bookings) ? db.bookings : [];
-            db.service_orders = Array.isArray(db.service_orders) ? db.service_orders : [];
-            db.used_transactions = Array.isArray(db.used_transactions) ? db.used_transactions : [];
-            db.company_shamcash = Object.assign({
-                account_id: "",
-                company_name: "Faradoramastech للتجارة والحلول الذكية",
-                qr_image: "",
-                exchange_rate: 150
-            }, db.company_shamcash || {});
+            if (!Array.isArray(db.service_orders)) {
+                db.service_orders = [];
+            }
+            if (!Array.isArray(db.trips)) db.trips = [];
+            if (!Array.isArray(db.bookings)) db.bookings = [];
+            if (!Array.isArray(db.used_transactions)) db.used_transactions = [];
+            if (!db.subscribers || typeof db.subscribers !== 'object') db.subscribers = {};
             if (!db.company_shamcash.exchange_rate) db.company_shamcash.exchange_rate = 150;
         }
     } catch (e) {
-        console.error("تعذر قراءة database.json:", e.message);
+        console.error('تعذر قراءة database.json:', e.message);
     }
 }
 
@@ -63,6 +63,10 @@ function sendJson(res, statusCode, payload) {
     return res.end(JSON.stringify(payload));
 }
 
+function normalizePhone(phone) {
+    return String(phone || '').replace(/\s+/g, '').trim();
+}
+
 function cleanExpiredTrips() {
     const now = Date.now();
     const beforeCount = db.trips.length;
@@ -74,8 +78,8 @@ function cleanExpiredTrips() {
     });
     if (db.trips.length !== beforeCount) saveDB();
 }
-
 function syncToGoogleDrive(payload) {
+    if (!GOOGLE_DRIVE_WEBHOOK) return;
     try {
         const postData = JSON.stringify(payload);
         const urlObj = new URL(GOOGLE_DRIVE_WEBHOOK);
@@ -97,8 +101,6 @@ function syncToGoogleDrive(payload) {
         req.end();
     } catch (e) {}
 }
-
-const promoCodes = { "ABSHER10": 0.10, "WELCOME": 0.15, "ABSHIROU15": 0.15 };
 
 const server = http.createServer(function(req, res) {
     cleanExpiredTrips();
@@ -125,54 +127,61 @@ const server = http.createServer(function(req, res) {
     }
 
     if (req.method === 'GET' && pathname === '/api/bookings') {
-        return sendJson(res, 200, db.bookings);
+        const phoneFilter = normalizePhone(reqUrl.searchParams.get('phone'));
+        const tripIdFilter = Number(reqUrl.searchParams.get('trip_id'));
+        const subIdFilter = Number(reqUrl.searchParams.get('sub_id'));
+
+        let list = db.bookings;
+        if (phoneFilter) {
+            list = list.filter(function(b) { return normalizePhone(b.customer_phone) === phoneFilter; });
+        }
+        if (Number.isInteger(tripIdFilter) && tripIdFilter > 0) {
+            list = list.filter(function(b) { return Number(b.trip_id) === tripIdFilter; });
+        }
+        if (Number.isInteger(subIdFilter) && subIdFilter > 0) {
+            list = list.filter(function(b) { return Number(b.sub_id) === subIdFilter; });
+        }
+        return sendJson(res, 200, list);
     }
 
     let body = '';
     req.on('data', function(chunk) {
         body += chunk;
-        if (body.length > 5 * 1024 * 1024) {
-            req.destroy();
-        }
+        if (body.length > 5 * 1024 * 1024) req.destroy();
     });
 
     req.on('end', function() {
         let data = {};
         if (body) {
-            try {
-                data = JSON.parse(body);
-            } catch (e) {
-                return sendJson(res, 400, { error: "صيغة JSON غير صالحة" });
-            }
+            try { data = JSON.parse(body); }
+            catch (e) { return sendJson(res, 400, { error: 'صيغة JSON غير صالحة' }); }
         }
 
         if (req.method === 'POST' && pathname === '/api/company/qr') {
-            if (data.account_id) db.company_shamcash.account_id = data.account_id;
+            if (data.account_id !== undefined) db.company_shamcash.account_id = String(data.account_id).trim();
             if (data.qr_image) db.company_shamcash.qr_image = data.qr_image;
             if (data.exchange_rate && parseFloat(data.exchange_rate) > 0) {
                 db.company_shamcash.exchange_rate = parseFloat(data.exchange_rate);
             }
             saveDB();
-            return sendJson(res, 200, { message: "تم تحديث إعدادات الشركة وسعر الصرف بنجاح!" });
+            return sendJson(res, 200, { message: 'تم تحديث إعدادات الشركة وسعر الصرف بنجاح!' });
         }
 
         if (req.method === 'POST' && pathname === '/api/subscribe') {
-            if (!data.name || !data.phone) {
-                return sendJson(res, 400, { error: "يرجى إدخال الاسم الكامل ورقم الهاتف" });
+            const name = String(data.name || '').trim();
+            const phone = normalizePhone(data.phone);
+            if (!name || !phone) {
+                return sendJson(res, 400, { error: 'يرجى إدخال الاسم الكامل ورقم الهاتف' });
             }
-            const isFreeTrial = (data.plan_mode === 'free21');
-            const cleanTx = isFreeTrial ? ("FREE21_" + Date.now()) : (data.tx_id ? String(data.tx_id).trim().toUpperCase() : "");
-
+            const isFreeTrial = data.plan_mode === 'free21';
+            const cleanTx = isFreeTrial ? ('FREE21_' + Date.now()) : String(data.tx_id || '').trim().toUpperCase();
             if (!isFreeTrial) {
-                if (!cleanTx) {
-                    return sendJson(res, 400, { error: "يرجى إدخال رقم إشعار تحويل شام كاش للاشتراك المدفوع" });
-                }
+                if (!cleanTx) return sendJson(res, 400, { error: 'يرجى إدخال رقم إشعار تحويل شام كاش' });
                 if (db.used_transactions.includes(cleanTx)) {
-                    return sendJson(res, 400, { error: "رقم إشعار شام كاش هذا مستخدم مسبقاً!" });
+                    return sendJson(res, 400, { error: 'رقم إشعار شام كاش هذا مستخدم مسبقاً!' });
                 }
                 db.used_transactions.push(cleanTx);
             }
-
             const totalSubs = Object.keys(db.subscribers).length;
             const isTop500 = totalSubs < 500;
             const newId = data.sub_id ? parseInt(data.sub_id, 10) : (Math.floor(Math.random() * 8000) + 1000);
@@ -186,14 +195,14 @@ const server = http.createServer(function(req, res) {
 
             db.subscribers[newId] = {
                 sub_id: newId,
-                subscriber_type: data.subscriber_type || "مشترك",
-                name: data.name,
-                national_id: data.national_id || "",
-                phone: data.phone,
-                vehicle_category: data.vehicle_category,
+                subscriber_type: data.subscriber_type || 'مشترك',
+                name: name,
+                national_id: data.national_id || '',
+                phone: phone,
+                vehicle_category: data.vehicle_category || 'home',
                 vehicles_count: count,
-                shamcash_account: data.shamcash_account || data.phone,
-                qr_image: data.qr_image || "",
+                shamcash_account: data.shamcash_account || phone,
+                qr_image: data.qr_image || '',
                 tx_id: cleanTx,
                 total_paid: totalPaid,
                 duration_days: durationDays,
@@ -201,35 +210,31 @@ const server = http.createServer(function(req, res) {
                 is_active: true
             };
             saveDB();
-
             syncToGoogleDrive({
-                action: isFreeTrial ? "تجربة_مجانية_21_يوم" : "اشتراك_جديد",
+                action: isFreeTrial ? 'تجربة_مجانية_21_يوم' : 'اشتراك_جديد',
                 sub_id: newId,
                 category: data.vehicle_category,
-                name: data.name,
-                phone: data.phone,
+                name: name,
+                phone: phone,
                 tx_id: cleanTx,
                 total_paid: totalPaid
             });
-
-            const bonusMsg = isTop500 ? " 🎉 ومبروك! أنت ضمن أول 500 مشترك وحصلت على خصم 15% لأول 3 اشتراكات." : "";
+            const bonusMsg = isTop500 ? ' 🎉 أنت ضمن أول 500 مشترك وحصلت على خصم 15%.' : '';
             return sendJson(res, 200, {
-                message: "تم تفعيل حساب (" + data.name + ") لمدة " + durationDays + " يوماً! رقم معرفك الخاص: " + newId + bonusMsg,
+                message: 'تم تفعيل حساب (' + name + ') لمدة ' + durationDays + ' يوماً! معرفك: ' + newId + bonusMsg,
                 assigned_id: newId,
                 total_paid: totalPaid
             });
         }
-
         if (req.method === 'POST' && pathname === '/api/trips/add') {
             const sub = db.subscribers[parseInt(data.sub_id, 10)];
             if (!sub || !sub.is_active) {
-                return sendJson(res, 403, { error: "رقم المعرف غير مشترك. يرجى تفعيل الاشتراك أو التجربة المجانية أولاً." });
+                return sendJson(res, 403, { error: 'رقم المعرف غير مشترك.' });
             }
             if (!data.departure_time) {
-                return sendJson(res, 400, { error: "يرجى تحديد تاريخ وساعة انطلاق الرحلة" });
+                return sendJson(res, 400, { error: 'يرجى تحديد تاريخ وساعة انطلاق الرحلة' });
             }
             if (data.qr_image) sub.qr_image = data.qr_image;
-
             db.trips.push({
                 id: Date.now(),
                 sub_id: sub.sub_id,
@@ -237,11 +242,11 @@ const server = http.createServer(function(req, res) {
                 driver_phone: sub.phone,
                 shamcash_account: sub.shamcash_account,
                 qr_image: sub.qr_image,
-                vehicle_type: data.vehicle_type,
-                origin: data.origin,
-                origin_detail: data.origin_detail || "",
-                destination: data.destination,
-                destination_detail: data.destination_detail || "",
+                vehicle_type: data.vehicle_type || 'سيارة خاصة',
+                origin: data.origin || 'دمشق',
+                origin_detail: data.origin_detail || '',
+                destination: data.destination || 'حلب',
+                destination_detail: data.destination_detail || '',
                 departure_time: data.departure_time,
                 available_seats: parseInt(data.available_seats, 10) || 3,
                 base_price: parseFloat(data.base_price) || 100,
@@ -249,191 +254,185 @@ const server = http.createServer(function(req, res) {
                 price_per_kg: parseFloat(data.price_per_kg) || 10,
                 rating: 5.0,
                 rating_count: 0,
-                status_alert: ""
+                status_alert: ''
             });
             saveDB();
-            return sendJson(res, 201, { message: "تم نشر رحلتك وحفظ نقطة الانطلاق والموعد بنجاح!" });
+            return sendJson(res, 201, { message: 'تم نشر رحلتك بنجاح!' });
         }
 
         if (req.method === 'POST' && pathname === '/api/trips/notify') {
-            const tripId = parseInt(data.trip_id, 10);
-            const subId = parseInt(data.sub_id, 10);
-            const trip = db.trips.find(function(t) { return t.id === tripId && t.sub_id === subId; });
-            if (!trip) {
-                return sendJson(res, 403, { error: "الرحلة غير موجودة أو لا تملك صلاحية تعديلها" });
-            }
+            const tripId = Number(data.trip_id);
+            const subId = Number(data.sub_id);
+            const trip = db.trips.find(function(t) {
+                return Number(t.id) === tripId && Number(t.sub_id) === subId;
+            });
+            if (!trip) return sendJson(res, 403, { error: 'لا تملك صلاحية تعديل هذه الرحلة' });
 
-            trip.status_alert = "🚨 الكابتن جاهز الآن وبدأ التحرك! يرجى التوجه لنقطة الانطلاق.";
+            trip.status_alert = '🚨 الكابتن جاهز الآن وبدأ التحرك!';
             let notifiedCount = 0;
             db.bookings.forEach(function(b) {
                 if (Number(b.trip_id) === tripId) {
-                    b.trip_alert = "🚨 مرحباً " + b.customer_name + "، كابتن رحلتك (" + trip.origin + " ⬅️ " + trip.destination + ") جاهز الآن للانطلاق! يرجى التواجد في نقطة الانطلاق.";
+                    b.trip_alert = '🚨 مرحباً ' + (b.customer_name || 'راكبنا') + '، كابتن رحلتك (' + trip.origin + ' ⬅️ ' + trip.destination + ') جاهز للانطلاق!';
+                    b.trip_alert_at = new Date().toISOString();
                     notifiedCount++;
                 }
             });
             saveDB();
             return sendJson(res, 200, {
-                message: "تم إرسال تنبيه الانطلاق الخاص حصرياً لركاب هذه الرحلة (" + notifiedCount + " راكب)!"
+                message: 'تم إرسال تنبيه الانطلاق لركاب هذه الرحلة (' + notifiedCount + ' راكب).',
+                notified_count: notifiedCount
             });
         }
 
         if (req.method === 'POST' && pathname === '/api/trips/delete') {
-            const tripId = parseInt(data.trip_id, 10);
-            const subId = parseInt(data.sub_id, 10);
-            const initialLen = db.trips.length;
-            db.trips = db.trips.filter(function(t) { return !(t.id === tripId && t.sub_id === subId); });
-            if (db.trips.length === initialLen) {
-                return sendJson(res, 403, { error: "لا تملك صلاحية حذف هذه الرحلة أو أنها محذوفة مسبقاً" });
-            }
+            const tripId = Number(data.trip_id);
+            const subId = Number(data.sub_id);
+            const beforeLen = db.trips.length;
+            db.trips = db.trips.filter(function(t) {
+                return !(Number(t.id) === tripId && Number(t.sub_id) === subId);
+            });
+            if (db.trips.length === beforeLen) return sendJson(res, 403, { error: 'تعذر حذف الرحلة' });
             saveDB();
-            return sendJson(res, 200, { message: "تم حذف الرحلة من القائمة بنجاح!" });
+            return sendJson(res, 200, { message: 'تم حذف الرحلة بنجاح!' });
         }
 
         if (req.method === 'POST' && pathname === '/api/trips/rate') {
-            const trip = db.trips.find(function(t) { return t.id === parseInt(data.trip_id, 10); });
-            if (!trip) return sendJson(res, 404, { error: "الرحلة غير موجودة" });
-
+            const trip = db.trips.find(function(t) { return Number(t.id) === Number(data.trip_id); });
+            if (!trip) return sendJson(res, 404, { error: 'الرحلة غير موجودة' });
             const stars = Math.min(5, Math.max(1, parseInt(data.stars, 10) || 5));
-            const currentRating = trip.rating || 5.0;
-            const currentCount = trip.rating_count || 0;
-            const newCount = currentCount + 1;
-            trip.rating = Math.round((((currentRating * currentCount) + stars) / newCount) * 10) / 10;
-            trip.rating_count = newCount;
+            const count = trip.rating_count || 0;
+            trip.rating = Math.round((((trip.rating || 5.0) * count + stars) / (count + 1)) * 10) / 10;
+            trip.rating_count = count + 1;
             saveDB();
-            return sendJson(res, 200, { message: "شكراً لتقييمك! أصبح تقييم السائق الآن: ⭐ " + trip.rating });
+            return sendJson(res, 200, { message: 'تقييم السائق الآن: ⭐ ' + trip.rating });
         }
 
         if (req.method === 'POST' && pathname === '/api/trips/book') {
-            const trip = db.trips.find(function(t) { return t.id === parseInt(data.trip_id, 10); });
-            if (!trip) return sendJson(res, 400, { error: "الرحلة غير موجودة أو انتهى وقتها" });
+            const trip = db.trips.find(function(t) { return Number(t.id) === Number(data.trip_id); });
+            if (!trip) return sendJson(res, 400, { error: 'الرحلة غير موجودة' });
             if (data.booking_type === 'seat' && trip.available_seats <= 0) {
-                return sendJson(res, 400, { error: "اكتملت المقاعد" });
+                return sendJson(res, 400, { error: 'اكتملت المقاعد' });
             }
-            if (!data.customer_phone) {
-                return sendJson(res, 400, { error: "يرجى إدخال رقم هاتف الراكب" });
-            }
+            const customerPhone = normalizePhone(data.customer_phone);
+            if (!customerPhone) return sendJson(res, 400, { error: 'يرجى إدخال رقم هاتف الراكب' });
 
             const isPaidShamCash = data.pay_method === 'shamcash';
-            let cleanRef = "";
+            let cleanRef = '';
             if (isPaidShamCash) {
-                if (!data.tx_reference) return sendJson(res, 400, { error: "يرجى إدخال رقم إشعار شام كاش" });
-                cleanRef = String(data.tx_reference).trim().toUpperCase();
+                cleanRef = String(data.tx_reference || '').trim().toUpperCase();
+                if (!cleanRef) return sendJson(res, 400, { error: 'يرجى إدخال رقم إشعار شام كاش' });
                 if (db.used_transactions.includes(cleanRef)) {
-                    return sendJson(res, 400, { error: "رقم الإشعار مستخدم مسبقاً!" });
+                    return sendJson(res, 400, { error: 'رقم الإشعار مستخدم مسبقاً!' });
                 }
                 db.used_transactions.push(cleanRef);
             }
 
             let finalPrice = trip.base_price;
-            let bookingLabel = "مقعد راكب";
+            let bookingLabel = 'مقعد راكب';
             if (data.booking_type === 'light_parcel') {
                 finalPrice = trip.light_parcel_price;
-                bookingLabel = "أمانة خفيفة";
+                bookingLabel = 'أمانة خفيفة';
             } else if (data.booking_type === 'heavy_parcel') {
                 const kg = parseFloat(data.weight_kg) || 1;
                 finalPrice = trip.price_per_kg * kg;
-                bookingLabel = "شحن (" + kg + " كغ)";
+                bookingLabel = 'شحن (' + kg + ' كغ)';
             }
-
-            const promoKey = data.promo_code ? String(data.promo_code).trim().toUpperCase() : "";
+            const promoKey = String(data.promo_code || '').trim().toUpperCase();
             if (promoKey && promoCodes[promoKey]) {
-                finalPrice = finalPrice * (1 - promoCodes[promoKey]);
+                finalPrice = Math.round(finalPrice * (1 - promoCodes[promoKey]));
             }
-
             if (data.booking_type === 'seat') trip.available_seats--;
 
-            db.bookings.push({
+            const bookingRecord = {
                 booking_id: db.bookings.length + 1,
                 trip_id: trip.id,
                 sub_id: trip.sub_id,
-                customer_name: data.customer_name,
-                customer_phone: data.customer_phone,
-                location_url: data.location_url || "",
-                location_note: data.location_note || "",
+                customer_name: String(data.customer_name || '').trim(),
+                customer_phone: customerPhone,
+                location_url: data.location_url || '',
+                location_note: data.location_note || '',
                 type: bookingLabel,
                 amount: finalPrice,
                 is_paid: isPaidShamCash,
-                payment_status: isPaidShamCash ? "✅ مدفوع شام كاش (" + cleanRef + ")" : "💵 كاش عند الركوب"
-            });
+                payment_status: isPaidShamCash ? '✅ مدفوع شام كاش (' + cleanRef + ')' : '💵 كاش عند الركوب',
+                trip_alert: ''
+            };
+            db.bookings.push(bookingRecord);
             saveDB();
-
             syncToGoogleDrive({
-                action: "حجز_جديد",
+                action: 'حجز_جديد',
                 driver: trip.driver_name,
-                customer_name: data.customer_name,
-                customer_phone: data.customer_phone,
+                customer_name: bookingRecord.customer_name,
+                customer_phone: customerPhone,
                 type: bookingLabel,
                 amount: finalPrice,
-                tx_reference: cleanRef || "كاش"
+                tx_reference: cleanRef || 'كاش'
             });
-
             return sendJson(res, 200, {
-                status: "تم تأكيد الحجز بنجاح",
+                status: 'تم تأكيد الحجز بنجاح',
+                booking_id: bookingRecord.booking_id,
                 driver_name: trip.driver_name,
                 driver_phone: trip.driver_phone,
-                payment_info: isPaidShamCash ? "شام كاش (إشعار: " + cleanRef + ")" : "نقداً (كاش) للسائق",
+                payment_info: isPaidShamCash ? 'شام كاش (' + cleanRef + ')' : 'كاش للسائق',
                 final_price: finalPrice
             });
         }
 
         if (req.method === 'POST' && pathname === '/api/orders/add') {
-            if (!data.customer_name || !data.customer_phone || !data.details) {
-                return sendJson(res, 400, { error: "يرجى إدخال الاسم ورقم الهاتف وتفاصيل الطلب" });
+            const customerName = String(data.customer_name || '').trim();
+            const customerPhone = normalizePhone(data.customer_phone);
+            const details = String(data.details || '').trim();
+            if (!customerName || !customerPhone || !details) {
+                return sendJson(res, 400, { error: 'يرجى إدخال الاسم ورقم الهاتف والتفاصيل' });
             }
-            const newOrder = {
+            if (!Array.isArray(db.service_orders)) db.service_orders = [];
+            db.service_orders.unshift({
                 id: Date.now(),
-                sector: data.sector || "home_services",
-                category: data.category || "طلب عام",
-                province: data.province || "دمشق",
-                area: data.area || "",
-                customer_name: data.customer_name,
-                customer_phone: data.customer_phone,
-                details: data.details,
-                prescription_image: data.prescription_image || "",
-                location_url: data.location_url || "",
-                status: "pending",
-                provider_name: "",
-                provider_phone: ""
-            };
-            db.service_orders.unshift(newOrder);
+                sector: data.sector || 'home_services',
+                category: data.category || 'طلب عام',
+                province: data.province || 'دمشق',
+                area: data.area || '',
+                customer_name: customerName,
+                customer_phone: customerPhone,
+                details: details,
+                prescription_image: data.prescription_image || '',
+                location_url: data.location_url || '',
+                status: 'pending',
+                provider_name: '',
+                provider_phone: ''
+            });
             saveDB();
-            return sendJson(res, 201, { message: "تم إرسال طلبك بنجاح! سيصل إشعار للمندوبين والموزعين في محافظتك فوراً." });
+            return sendJson(res, 201, { message: 'تم إرسال طلبك بنجاح!' });
         }
 
         if (req.method === 'POST' && pathname === '/api/orders/accept') {
             const sub = db.subscribers[parseInt(data.sub_id, 10)];
-            if (!sub || !sub.is_active) {
-                return sendJson(res, 403, { error: "يجب إدخال رقم معرف مشترك فعّال لقبول الطلبات" });
-            }
-            const order = db.service_orders.find(function(o) { return o.id === parseInt(data.order_id, 10); });
-            if (!order) return sendJson(res, 404, { error: "الطلب غير موجود" });
-            if (order.status === "accepted") return sendJson(res, 400, { error: "تم استلام هذا الطلب مسبقاً من قبل مزود آخر" });
-
-            order.status = "accepted";
+            if (!sub || !sub.is_active) return sendJson(res, 403, { error: 'معرف مشترك غير فعّال' });
+            const order = db.service_orders.find(function(o) { return Number(o.id) === Number(data.order_id); });
+            if (!order) return sendJson(res, 404, { error: 'الطلب غير موجود' });
+            if (order.status === 'accepted') return sendJson(res, 400, { error: 'تم استلام الطلب مسبقاً' });
+            order.status = 'accepted';
             order.provider_name = sub.name;
             order.provider_phone = sub.phone;
             saveDB();
-            return sendJson(res, 200, { message: "تم حجز الطلب باسمك! يمكنك الآن التواصل مع العميل والتوجه لموقعه." });
+            return sendJson(res, 200, { message: 'تم حجز الطلب باسمك!' });
         }
 
         if (req.method === 'POST' && pathname === '/api/orders/delete') {
-            const orderId = parseInt(data.order_id, 10);
-            if (!Number.isInteger(orderId)) return sendJson(res, 400, { error: "معرف الطلب غير صالح" });
-
+            const orderId = Number(data.order_id);
+            if (!Number.isInteger(orderId)) return sendJson(res, 400, { error: 'معرف غير صالح' });
             const beforeLen = db.service_orders.length;
-            db.service_orders = db.service_orders.filter(function(o) { return o.id !== orderId; });
-            if (db.service_orders.length === beforeLen) {
-                return sendJson(res, 404, { error: "الطلب غير موجود" });
-            }
+            db.service_orders = db.service_orders.filter(function(o) { return Number(o.id) !== orderId; });
+            if (db.service_orders.length === beforeLen) return sendJson(res, 404, { error: 'الطلب غير موجود' });
             saveDB();
-            return sendJson(res, 200, { message: "تم حذف الطلب بنجاح" });
+            return sendJson(res, 200, { message: 'تم حذف الطلب بنجاح' });
         }
 
-        return sendJson(res, 404, { error: "Not found" });
+        return sendJson(res, 404, { error: 'Not found' });
     });
 });
 
 const PORT = process.env.PORT || 8080;
 server.listen(PORT, function() {
-    console.log("🚀 سيرفر أبشروا المتكامل يعمل الآن على المنفذ: " + PORT);
+    console.log('🚀 سيرفر أبشروا يعمل على المنفذ: ' + PORT);
 });
