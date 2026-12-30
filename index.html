@@ -148,16 +148,63 @@
             <span class="icon">⚙️</span><span class="title">إدارة المنصة</span><span class="sub">سقوف التسعير والإعدادات</span>
         </div>
     </div>
-<!-- 1. قسم السفر والأمانات -->
+    <!-- 1. قسم السفر والأمانات -->
     <div id="tab-trips" class="section active">
         <div class="card">
-            <h2>🔍 البحث عن رحلة بين المحافظات السورية</h2>
+            <h2>🔍 البحث الذكي عن باص أو رحلة (بالقرية والمدينة والأقرب GPS)</h2>
+            <button class="btn btn-map" style="width:100%; margin-bottom:10px;" onclick="detectUserLocationForSort()">📍 فعّل GPS ليظهر لك أقرب باص ونقطة انطلاق إليك</button>
             <div class="grid-2">
-                <div><label>من محافظة:</label><select id="filterOrigin" onchange="renderTrips()"></select></div>
-                <div><label>إلى محافظة:</label><select id="filterDest" onchange="renderTrips()"></select></div>
+                <div>
+                    <label>من محافظة (إلزامي):</label>
+                    <select id="filterOrigin" onchange="renderTrips()"></select>
+                </div>
+                <div>
+                    <label>إلى محافظة (إلزامي):</label>
+                    <select id="filterDest" onchange="renderTrips()"></select>
+                </div>
+            </div>
+            <div class="grid-2">
+                <div>
+                    <label>من قرية / مدينة / حي (إلزامي للفرز الأدق):</label>
+                    <input type="text" id="filterOriginArea" oninput="renderTrips()" placeholder="مثال: دمشق / العباسيين أو الصور">
+                </div>
+                <div>
+                    <label>إلى قرية / مدينة / حي (إلزامي للفرز الأدق):</label>
+                    <input type="text" id="filterDestArea" oninput="renderTrips()" placeholder="مثال: الصور / الحريجي">
+                </div>
             </div>
             <div id="tripsList"></div>
         </div>
+
+        <div class="card">
+            <h2>🙋‍♂️ لم تجد باصاً مناسباً؟ أرسل طلب حجز مقعد للباصات الأقرب</h2>
+            <p style="font-size:0.82rem; color:var(--muted); margin-bottom:8px;">يصل طلبك فوراً لسائقي البولمان وباصات الـ 11 راكب الأقرب إلى منطقتك.</p>
+            <div class="grid-2">
+                <div><label>من محافظة:</label><select id="reqTripOrigin"></select></div>
+                <div><label>إلى محافظة:</label><select id="reqTripDest"></select></div>
+            </div>
+            <div class="grid-2">
+                <input type="text" id="reqOriginArea" placeholder="نقطة انطلاقك الدقيقة (القرية/المدينة) *">
+                <input type="text" id="reqDestArea" placeholder="نقطة وصولك الدقيقة (مثل: الصور - الحريجي) *">
+            </div>
+            <div class="grid-2">
+                <select id="reqBusType">
+                    <option value="باص بولمان كبير">🚌 باص بولمان كبير</option>
+                    <option value="باص 11 راكب">🚐 باص 11 راكب</option>
+                    <option value="سيارة خاصة (داخل المحافظة فقط)">🚗 سيارة خاصة (داخل نفس المحافظة)</option>
+                </select>
+                <input type="number" id="reqSeatsCount" min="1" value="1" placeholder="عدد المقاعد المطلوبة *">
+            </div>
+            <div class="grid-2">
+                <input type="text" id="reqPassName" placeholder="اسم الراكب الكامل *">
+                <input type="tel" id="reqPassPhone" placeholder="رقم هاتفك للتواصل *">
+            </div>
+            <button type="button" class="btn btn-map" style="width:100%; margin-bottom:8px;" onclick="getGPS('reqLat', 'reqLng', 'reqGpsStatus')">📍 تثبيت موقعي الحالي (GPS) ليصل للسائق</button>
+            <div id="reqGpsStatus" style="font-size:0.8rem; color:var(--primary); margin-bottom:6px;"></div>
+            <input type="hidden" id="reqLat"><input type="hidden" id="reqLng">
+            <button class="btn btn-primary" onclick="submitPassengerTripRequest()">📢 إرسال طلب الحجز للسائقين الأقرب</button>
+        </div>
+
         <div class="card">
             <h2>🎫 حجوزاتي الخاصة (سرية تامة للراكب)</h2>
             <div class="grid-2">
@@ -282,6 +329,9 @@
                         <option value="moto">🛵 مندوب توصيل - موتور (150 ليرة/شهر)</option>
                         <option value="home_maintenance">🔧 صيانة منزلية (180 ليرة/شهر)</option>
                         <option value="private_car">🚗 سيارة خاصة / تكسي / سفر (250 ليرة/شهر)</option>
+                        <option value="bus_11">🚐 باص 11 راكب - سفر بين المحافظات (400 ليرة/شهر)</option>
+<option value="pullman_bus">🚌 باص بولمان كبير - سفر بين المحافظات (600 ليرة/شهر)</option>
+                        
                         <option value="provider">🏪 محل / مطعم / صيدلية / مقهى... (200 - 350 ليرة)</option>
                         <option value="workshop">🏭 ورشة صناعية / حرفية (400 ليرة/شهر)</option>
                         <option value="wholesale_car">🚚 سيارة توزيع جملة للمحلات (450 ليرة/شهر)</option>
@@ -564,31 +614,92 @@ async function loadInitData() {
     } catch (e) { console.error(e); }
 }
 
+function calcKmClient(lat1, lon1, lat2, lon2) {
+    const la1 = parseFloat(lat1), lo1 = parseFloat(lon1), la2 = parseFloat(lat2), lo2 = parseFloat(lon2);
+    if (isNaN(la1) || isNaN(lo1) || isNaN(la2) || isNaN(lo2)) return null;
+    const R = 6371, dLat = (la2 - la1) * Math.PI / 180, dLon = (lo2 - lo1) * Math.PI / 180;
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(la1 * Math.PI / 180) * Math.cos(la2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+    return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)) * 10) / 10;
+}
+
 function renderTrips() {
     const orig = document.getElementById('filterOrigin').value;
     const dest = document.getElementById('filterDest').value;
-    const list = (appState.trips || []).filter(t => (orig === 'all' || t.origin === orig) && (dest === 'all' || t.destination === dest));
+    const origArea = (document.getElementById('filterOriginArea')?.value || '').trim();
+    const destArea = (document.getElementById('filterDestArea')?.value || '').trim();
+    const sameProvince = (orig !== 'all' && dest !== 'all' && orig === dest);
+
+    let list = (appState.trips || []).filter(t => {
+        const matchProv = (orig === 'all' || t.origin === orig) && (dest === 'all' || t.destination === dest);
+        if (!matchProv) return false;
+        if (!sameProvince && t.vehicle_category === 'private_car') return false;
+        return true;
+    }).map(t => {
+        const distFromUser = (userCoords.lat && userCoords.lng && t.origin_lat && t.origin_lng)
+            ? calcKmClient(userCoords.lat, userCoords.lng, t.origin_lat, t.origin_lng) : null;
+        const exactDestMatch = destArea && (t.destination_detail || '').includes(destArea);
+        const exactOrigMatch = origArea && (t.origin_detail || '').includes(origArea);
+        const score = (exactDestMatch ? 100 : 0) + (exactOrigMatch ? 50 : 0) - (distFromUser !== null ? distFromUser : 20);
+        return Object.assign({}, t, { distFromUser, exactDestMatch, score });
+    });
+
+    list.sort((a, b) => b.score - a.score);
+
     const container = document.getElementById('tripsList');
     if (!container) return;
     if (list.length === 0) {
-        container.innerHTML = '<p style="text-align:center; color:var(--muted); padding:16px;">لا توجد رحلات متاحة حالياً ضمن هذا المسار.</p>';
+        container.innerHTML = '<p style="text-align:center; color:var(--muted); padding:14px;">لا توجد رحلات متطابقة حالياً — استخدم نموذج "طلب حجز مقعد" بالأسفل ليصل طلبك للسائقين الأقرب.</p>';
         return;
     }
     container.innerHTML = list.map(t => `
-        <div class="item-box">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                <strong>🚐 ${t.origin} ⬅️ ${t.destination}</strong>
+        <div class="item-box" style="${t.exactDestMatch ? 'border:2px solid var(--primary); background:#f0fdfa;' : ''}">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px; margin-bottom:6px;">
+                <strong>🚐 ${t.origin} (${t.origin_detail || ''}) ⬅️ ${t.destination} (${t.destination_detail || ''})</strong>
                 <span class="badge badge-blue">${t.vehicle_type} | ⭐ ${t.rating}</span>
             </div>
+            ${t.exactDestMatch ? `<div class="badge badge-green" style="margin-bottom:4px;">🎯 يصل مباشرة إلى: ${destArea}</div>` : (destArea ? `<div class="badge badge-amber" style="margin-bottom:4px;">📍 أقرب خط متاح باتجاه (${destArea})</div>` : '')}
             <div style="font-size:0.85rem; color:#475569;">
-                <div>👤 الكابتن: <strong>${t.driver_name}</strong></div>
+                <div>👤 الكابتن: <strong>${t.driver_name}</strong> ${t.distFromUser !== null ? `| 📏 <strong>يبعد عنك ${t.distFromUser} كم</strong>` : ''}</div>
                 <div>🕒 الانطلاق: <strong>${String(t.departure_time).replace('T', ' ')}</strong></div>
                 <div>💺 المقاعد: <strong>${t.available_seats}</strong> | أجرة المقعد: <strong>${t.base_price} ليرة</strong></div>
             </div>
-            <button class="btn btn-primary" style="margin-top:8px;" onclick="openBookModal(${t.id})">🎫 احجز مقعد أو أمانة</button>
+            <button class="btn btn-primary" style="margin-top:8px;" onclick="openBookModal(${t.id})">🎫 احجز مقعد أو أمانة الآن</button>
         </div>
     `).join('');
 }
+
+async function submitPassengerTripRequest() {
+    const orig = document.getElementById('reqTripOrigin').value;
+    const dest = document.getElementById('reqTripDest').value;
+    const origArea = document.getElementById('reqOriginArea').value.trim();
+    const destArea = document.getElementById('reqDestArea').value.trim();
+    const busType = document.getElementById('reqBusType').value;
+    const seats = document.getElementById('reqSeatsCount').value;
+    const name = document.getElementById('reqPassName').value.trim();
+    const phone = document.getElementById('reqPassPhone').value.trim();
+
+    if (!origArea || !destArea || !name || !phone) {
+        return alert('⚠️ يرجى تعبئة جميع الحقول الإلزامية (نقطة الانطلاق الدقيقة، نقطة الوصول الدقيقة، الاسم، ورقم الهاتف)!');
+    }
+    if (orig !== dest && busType.includes('سيارة خاصة')) {
+        return alert('⚠️ السيارات الخاصة مخصصة للتنقل داخل نفس المحافظة فقط؛ للسفر بين المحافظات يرجى اختيار باص بولمان كبير أو باص 11 راكب.');
+    }
+
+    const details = `[طلب حجز راكب: ${busType} | ${seats} مقعد] من: ${orig} (${origArea}) ⬅️ إلى: ${dest} (${destArea})`;
+    const res = await fetch('/api/orders/add', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            sector: 'travel_request', province: orig, customer_name: name, customer_phone: phone,
+            pickup_point: `${orig} - ${origArea}`, lat: document.getElementById('reqLat').value,
+            lng: document.getElementById('reqLng').value, details: details
+        })
+    });
+    const data = await res.json();
+    if (!res.ok) return alert('❌ ' + (data.error || 'خطأ في إرسال الطلب'));
+    alert('✅ تم إرسال طلب حجزك بنجاح إلى سائقي البولمان وباصات الـ 11 راكب الأقرب!');
+    loadInitData();
+}
+
 
 function openBookModal(tripId) { document.getElementById('bookTripId').value = tripId; document.getElementById('bookModal').style.display = 'flex'; }
 function toggleBookWeight() { document.getElementById('bookWeightBox').style.display = document.getElementById('bookType').value === 'heavy_parcel' ? 'block' : 'none'; }
