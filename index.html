@@ -1,4 +1,154 @@
-    <!-- 1. قسم السفر والأمانات -->
+    <!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>أبشروا | النقل الذكي والخدمات الشاملة</title>
+    <style>
+        :root {
+            --primary: #0d9488;
+            --primary-dark: #0f172a;
+            --accent: #f59e0b;
+            --danger: #ef4444;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #e2e8f0;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background: var(--bg); color: var(--text); padding-bottom: 100px; line-height: 1.5; }
+        header {
+            background: linear-gradient(135deg, #0f172a 0%, #0d9488 100%);
+            color: #fff; padding: 20px 14px 24px; text-align: center;
+            border-bottom-left-radius: 24px; border-bottom-right-radius: 24px;
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.18);
+        }
+        .brand-bar {
+            display: inline-flex; align-items: center; gap: 10px;
+            background: rgba(255,255,255,0.1); padding: 6px 14px; border-radius: 50px;
+            margin-bottom: 10px; border: 1px solid rgba(255,255,255,0.2);
+        }
+        .brand-logo {
+            background: #f59e0b; color: #0f172a; width: 34px; height: 34px;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-weight: 900; font-size: 1rem;
+        }
+        header h1 { font-size: 1.65rem; font-weight: 800; margin-bottom: 6px; letter-spacing: -0.5px; }
+        .global-banner {
+            background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25);
+            border-radius: 12px; padding: 8px 12px; margin: 8px auto 0; max-width: 680px;
+            font-size: 0.84rem; display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .sy-flag { width: 28px; height: 18px; border-radius: 3px; flex-shrink: 0; box-shadow: 0 1px 3px rgba(0,0,0,0.4); }
+        .container { max-width: 780px; margin: -14px auto 0; padding: 0 14px; }
+        .menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px; }
+        .menu-card {
+            background: #fff; border: 2px solid var(--border); border-radius: 16px;
+            padding: 14px 10px; text-align: center; cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.04); transition: 0.2s;
+            display: flex; flex-direction: column; align-items: center; gap: 4px;
+        }
+        .menu-card .icon { font-size: 1.7rem; }
+        .menu-card .title { font-weight: 800; font-size: 0.92rem; color: var(--text); }
+        .menu-card .sub { font-size: 0.74rem; color: var(--muted); }
+        .menu-card.active {
+            border-color: var(--primary); background: #f0fdfa;
+            box-shadow: 0 6px 16px rgba(13, 148, 136, 0.18); transform: translateY(-2px);
+        }
+        .section { display: none; }
+        .section.active { display: block; }
+        .card {
+            background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 14px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05); border: 1px solid var(--border);
+        }
+        .card h2, .card h3 { color: var(--primary-dark); margin-bottom: 12px; font-size: 1.1rem; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        @media (max-width: 520px) { .grid-2 { grid-template-columns: 1fr; } }
+        label { display: block; font-size: 0.83rem; font-weight: 700; margin-bottom: 4px; color: #334155; }
+        input, select, textarea {
+            width: 100%; padding: 11px; border: 1px solid #cbd5e1; border-radius: 10px;
+            font-size: 0.92rem; margin-bottom: 10px; background: #fff;
+        }
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            padding: 11px 16px; border: none; border-radius: 10px; font-weight: 700;
+            font-size: 0.9rem; cursor: pointer; text-decoration: none;
+        }
+        .btn-primary { background: linear-gradient(135deg, #0d9488, #0f766e); color: #fff; width: 100%; }
+        .btn-accent { background: var(--accent); color: #000; }
+        .btn-danger { background: var(--danger); color: #fff; }
+        .btn-outline { background: #f8fafc; border: 1px solid #cbd5e1; color: var(--text); }
+        .btn-wa { background: #16a34a; color: #fff; padding: 8px 12px; font-size: 0.82rem; }
+        .btn-map { background: #2563eb; color: #fff; padding: 8px 12px; font-size: 0.82rem; }
+        .badge { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 0.78rem; font-weight: 700; }
+        .badge-green { background: #dcfce7; color: #166534; }
+        .badge-red { background: #fee2e2; color: #991b1b; }
+        .badge-blue { background: #dbeafe; color: #1e40af; }
+        .badge-amber { background: #fef3c7; color: #92400e; }
+        .item-box { border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; background: #f8fafc; }
+        .alarm-banner {
+            display: none; position: fixed; top: 12px; left: 12px; right: 12px;
+            background: #dc2626; color: #fff; padding: 16px; border-radius: 14px;
+            z-index: 9999; box-shadow: 0 10px 25px rgba(220,38,38,0.5); text-align: center;
+        }
+        footer { background: #0f172a; color: #cbd5e1; text-align: center; padding: 20px 14px 40px 14px; margin-top: 24px; font-size: 0.82rem; }
+        footer a { color: #38bdf8; text-decoration: underline; cursor: pointer; }
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 999; align-items: center; justify-content: center; padding: 14px; }
+        .modal-content { background: #fff; border-radius: 16px; max-width: 500px; width: 100%; max-height: 85vh; overflow-y: auto; padding: 18px; }
+    </style>
+</head>
+<body>
+
+<div id="alarmBanner" class="alarm-banner">
+    <div id="alarmText" style="font-weight:bold; font-size:1.05rem; margin-bottom:10px;"></div>
+    <button class="btn btn-accent" onclick="acknowledgeAlarm()">✅ تم الاستلام وإيقاف الجرس</button>
+</div>
+
+<header>
+    <div class="brand-bar">
+        <div class="brand-logo">FT</div>
+        <div style="text-align:right;">
+            <div style="font-size:0.88rem; font-weight:800; color:#fde68a;">Faradoramastech</div>
+            <div style="font-size:0.7rem; color:#e2e8f0;">للتجارة والحلول الذكية</div>
+        </div>
+    </div>
+    <h1>أبشروا — النقل الذكي والخدمات</h1>
+    <div class="global-banner">
+        <svg class="sy-flag" viewBox="0 0 30 20" xmlns="http://w3.org">
+            <rect width="30" height="6.66" y="0" fill="#007A3D"/>
+            <rect width="30" height="6.66" y="6.66" fill="#FFFFFF"/>
+            <rect width="30" height="6.68" y="13.32" fill="#000000"/>
+            <polygon points="7.5,8.2 8.1,9.8 9.8,9.8 8.4,10.8 8.9,12.4 7.5,11.4 6.1,12.4 6.6,10.8 5.2,9.8 6.9,9.8" fill="#CE1126"/>
+            <polygon points="15,8.2 15.6,9.8 17.3,9.8 15.9,10.8 16.4,12.4 15,11.4 13.6,12.4 14.1,10.8 12.7,9.8 14.4,9.8" fill="#CE1126"/>
+            <polygon points="22.5,8.2 23.1,9.8 24.8,9.8 23.4,10.8 23.9,12.4 22.5,11.4 21.1,12.4 21.6,10.8 20.2,9.8 21.9,9.8" fill="#CE1126"/>
+        </svg>
+        <span>خدمة تطبيق <strong>أبشروا</strong> الآن مفعّلة في سوريا بجميع المحافظات والمناطق السورية، وقريباً إن شاء الله ستكون مفعّلة إقليمياً وعالمياً 🌍</span>
+    </div>
+</header>
+
+<div class="container">
+    <div class="menu-grid">
+        <div class="menu-card active" onclick="switchTab('tab-trips', this)">
+            <span class="icon">🚐</span><span class="title">السفر والأمانات</span><span class="sub">رحلات المحافظات وحجوزاتي</span>
+        </div>
+        <div class="menu-card" onclick="switchTab('tab-active-services', this)">
+            <span class="icon">🏪</span><span class="title">دليل الخدمات والمشتركين</span><span class="sub">صهاريج، مكاتب بناء، محلات</span>
+        </div>
+        <div class="menu-card" onclick="switchTab('tab-order', this)">
+            <span class="icon">🛒</span><span class="title">اطلب خدمة أو شاحنة</span><span class="sub">مقاضي، مواد بناء، توصيل</span>
+        </div>
+        <div class="menu-card" onclick="switchTab('tab-subscribe', this)">
+            <span class="icon">📝</span><span class="title">اشتراك جديد</span><span class="sub">سائق، محل، مكتب، مندوب</span>
+        </div>
+        <div class="menu-card" onclick="switchTab('tab-dashboard', this)">
+            <span class="icon">🔐</span><span class="title">لوحة السائق والمزود</span><span class="sub">إدارة الرحلات وتصوير الفاتورة</span>
+        </div>
+        <div class="menu-card" onclick="switchTab('tab-admin', this)">
+            <span class="icon">⚙️</span><span class="title">إدارة المنصة</span><span class="sub">سقوف التسعير والإعدادات</span>
+        </div>
+    </div>
+<!-- 1. قسم السفر والأمانات -->
     <div id="tab-trips" class="section active">
         <div class="card">
             <h2>🔍 البحث عن رحلة بين المحافظات السورية</h2>
