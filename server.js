@@ -777,7 +777,7 @@ const server = http.createServer(function(req, res) {
             return sendJson(res, 200, { message: 'تم حذف الطلب بنجاح' });
         }
                 // جلب المزودين المتاحين حسب المدينة والقسم
-                if (req.method === 'GET' && path === '/api/providers/available') {
+                if (req.method === 'GET' && pathname === '/api/providers/available') {
             const urlParams = new URL(req.url, `http://${req.headers.host}`).searchParams;
             const city = urlParams.get('city') || 'دمشق';
             const category = urlParams.get('category') || '';
