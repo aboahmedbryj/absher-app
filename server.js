@@ -12,9 +12,11 @@ const SUB_FEES_SYP = {
     moto: 150,
     home_maintenance: 180,
     private_car: 250,
+    bus_11: 400,
     workshop: 400,
     wholesale_car: 450,
     tanker: 500,
+    pullman_bus: 600,
     construction_office: 700
 };
 
@@ -503,12 +505,17 @@ const server = http.createServer(function(req, res) {
             saveDB();
             return sendJson(res, 200, { message: 'تم تسجيل تقييمك بنجاح: ⭐ ' + sub.rating });
         }
-        if (req.method === 'POST' && pathname === '/api/trips/add') {
+                if (req.method === 'POST' && pathname === '/api/trips/add') {
             const sub = db.subscribers[parseInt(data.sub_id, 10)];
             if (!sub || !isSubscriptionValid(sub) || normalizePhone(sub.phone) !== normalizePhone(data.driver_phone)) {
                 return sendJson(res, 403, { error: 'رقم المعرف أو رقم الهاتف غير مطابق أو الاشتراك منتهي.' });
             }
             if (!data.departure_time) return sendJson(res, 400, { error: 'يرجى تحديد تاريخ وساعة الانطلاق' });
+            const origDet = cleanText(data.origin_detail, 120);
+            const destDet = cleanText(data.destination_detail, 120);
+            if (!origDet || !destDet) {
+                return sendJson(res, 400, { error: 'نقطة الانطلاق ونقطة الوصول الدقيقة (القرية / المدينة / الحي) إلزامية!' });
+            }
             if (data.qr_image) sub.qr_image = data.qr_image;
 
             db.trips.push({
@@ -518,13 +525,18 @@ const server = http.createServer(function(req, res) {
                 driver_phone: sub.phone,
                 shamcash_account: sub.shamcash_account,
                 qr_image: sub.qr_image,
-                vehicle_type: cleanText(data.vehicle_type || 'سيارة خاصة', 50),
+                vehicle_category: sub.vehicle_category,
+                vehicle_type: cleanText(data.vehicle_type || (sub.vehicle_category === 'pullman_bus' ? 'باص بولمان كبير' : (sub.vehicle_category === 'bus_11' ? 'باص 11 راكب' : 'سيارة خاصة')), 50),
                 origin: cleanText(data.origin || 'دمشق', 40),
-                origin_detail: cleanText(data.origin_detail, 120),
-                destination: cleanText(data.destination || 'حلب', 40),
-                destination_detail: cleanText(data.destination_detail, 120),
+                origin_detail: origDet,
+                origin_lat: cleanText(data.origin_lat || sub.lat, 30),
+                origin_lng: cleanText(data.origin_lng || sub.lng, 30),
+                destination: cleanText(data.destination || 'دير الزور', 40),
+                destination_detail: destDet,
+                dest_lat: cleanText(data.dest_lat, 30),
+                dest_lng: cleanText(data.dest_lng, 30),
                 departure_time: data.departure_time,
-                available_seats: Math.max(1, parseInt(data.available_seats, 10) || 3),
+                available_seats: Math.max(1, parseInt(data.available_seats, 10) || 11),
                 base_price: Math.max(0, parseFloat(data.base_price) || 100),
                 light_parcel_price: Math.max(0, parseFloat(data.light_parcel_price) || 50),
                 price_per_kg: Math.max(0, parseFloat(data.price_per_kg) || 10),
