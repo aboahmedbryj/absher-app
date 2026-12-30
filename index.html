@@ -170,7 +170,7 @@
                 </div>
                 <div>
                     <label>إلى قرية / مدينة / حي (إلزامي للفرز الأدق):</label>
-                    <input type="text" id="filterDestArea" oninput="renderTrips()" placeholder="مثال: الصور / الحريجي">
+                    <input type="text" id="filterDestArea" oninput="renderTrips()" placeholder= مثال: الصور / غريبة الغربية">
                 </div>
             </div>
             <div id="tripsList"></div>
@@ -767,7 +767,8 @@ async function loadMyBookings() {
             return `<div class="item-box" style="margin-top:8px; border-right:4px solid var(--primary);">
                 <strong>🎫 حجز #${b.booking_id} (${b.origin} ⬅️ ${b.destination})</strong>
                 <div style="font-size:0.85rem;">الكابتن: ${b.driver_name} (${b.driver_phone}) | ${b.type} | ${b.amount} ليرة</div>
-                <div style="font-size:0.82rem; color:var(--primary);">${b.payment_status}</div>
+                <div style="font-size:0.82rem; color:var(--primary);">${b.payment_status}</div><button class="btn btn-accent" style="padding:5px 10px; font-size:0.8rem; margin-top:6px;" onclick="rateItem('trip', ${b.trip_id})">⭐ قيّم الكابتن</button>
+                
                 ${b.trip_alert ? `<div style="color:#dc2626; font-weight:bold; margin-top:4px;">${b.trip_alert}</div>` : ''}
             </div>`;
         }).join('');
@@ -822,7 +823,8 @@ function renderActiveProviders() {
             ${extraHtml}
             <div style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;">
                 <a href="tel:${p.phone}" class="btn btn-outline" style="padding:7px 12px; font-size:0.82rem;">📞 ${p.phone}</a>
-                ${waBtn} ${mapBtn}
+                ${waBtn} ${mapBtn}<button class="btn btn-accent" style="padding:7px 10px; font-size:0.82rem;" onclick="rateItem('subscriber', ${p.sub_id})">⭐ قيّم</button>
+                
             </div>
         </div>`;
     }).join('');
