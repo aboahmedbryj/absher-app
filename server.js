@@ -269,21 +269,22 @@ const server = http.createServer(function(req, res) {
             db.service_orders.unshift({ id: Date.now(), sector: data.sector || 'home', provider_category: data.provider_category || 'all', province: data.province || 'دمشق', truck_type: data.truck_type || '', approx_weight: data.approx_weight || '', pickup_point: data.pickup_point || '', customer_name: customerName, customer_phone: customerPhone, details: details, status: 'pending', provider_name: '', provider_phone: '' });
             saveDB(); return sendJson(res, 201, { message: 'تم إرسال طلبك بنجاح!' });
         }
-        if (req.method === 'POST' && pathname === '/api/orders/accept') {
-            const sub = db.subscribers[parseInt(data.sub_id, 10)];
-            if (!sub || !sub.is_active) return sendJson(res, 403, { error: 'معرف مشترك غير فعّال' });
-            const order = db.service_orders.find(function(o) { return Number(o.id) === Number(data.order_id); });
-            if (!order) return sendJson(res, 404, { error: 'الطلب غير موجود' });
-            if (order.status === 'accepted') return sendJson(res, 400, { error: 'تم استلام الطلب مسبقاً' });
-            order.status = 'accepted'; order.provider_name = sub.name; order.provider_phone = sub.phone; saveDB();
-            return sendJson(res, 200, { message: 'تم حجز الطلب باسمك!' });
-        }
-        if (req.method === 'POST' && pathname === '/api/orders/delete') {
+                if (req.method === 'POST' && pathname === '/api/orders/delete') {
             const before = db.service_orders.length;
             db.service_orders = db.service_orders.filter(function(o) { return Number(o.id) !== Number(data.order_id); });
             if (db.service_orders.length === before) return sendJson(res, 404, { error: 'الطلب غير موجود' });
             saveDB(); return sendJson(res, 200, { message: 'تم حذف الطلب بنجاح' });
         }
+
+        // عرض صفحة الواجهة الأمامية index.html عند فتح الموقع
+        if (req.method === 'GET' && (pathname === '/' || pathname === '/index.html')) {
+            const htmlPath = path.join(__dirname, 'index.html');
+            if (fs.existsSync(htmlPath)) {
+                res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+                return res.end(fs.readFileSync(htmlPath, 'utf8'));
+            }
+        }
+
         return sendJson(res, 404, { error: 'Not found' });
     });
 });
