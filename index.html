@@ -248,7 +248,9 @@
                         <option value="medical_clinic">🏥 عيادات ومراكز طبية</option>
                         <option value="home_maintenance">🔧 صيانة منزلية</option>
                         <option value="workshop">🏭 ورشات</option>
-                        <option value="other_service">📦 خدمات أخرى</option>
+                        <option value="other_service">📦 خدمات أخرى</option><option value="heavy_equipment">🚜 معدات ثقيلة (تركس، رافعة، باكر، نقار، حفارة آبار)</option>
+                        <option value="heavy_equipment">🚜 معدات ثقيلة (تركس، رافعة، باكر، نقار، حفارة آبار)</option>
+
                     </select>
                 </div>
             </div>
@@ -277,6 +279,8 @@
                     <option value="حديد تسليح">🔩 حديد تسليح</option>
                     <option value="إسمنت">🏗️ إسمنت</option>
                     <option value="رمل وبحص">⛰️ رمل وبحص</option>
+                    <option value="معدات ثقيلة (تركس / رافعة / باكر / نقار / حفارة آبار)">🚜 معدات ثقيلة (تركس، رافعة، باكر، نقار، حفارة آبار)</option>
+                    
                     <option value="نقل أثاث / بضاعة عامة">🚛 نقل بضاعة عامة</option>
                     <option value="طلب خاص (مكتوب في التفاصيل)">✍️ مادة أخرى (محددة في الخانة أدناه)</option>
                 </select>
@@ -338,6 +342,8 @@
                         <option value="tanker">🚛 صهريج مياه / مازوت (500 ليرة/شهر)</option>
                         <option value="trucks">🚛 شاحنة نقل ثقيل (500 فردي / 600 شركة)</option>
                         <option value="construction_office">🏗️ مكتب مواد بناء وورش (700 ليرة/شهر)</option>
+                        <option value="heavy_equipment">🚜 معدات ثقيلة (تركس، رافعة، باكر، نقار، حفارة آبار) - 700 ليرة/شهر</option>
+                        
                     </select>
                 </div>
                 <div id="subProviderCatBox" style="display:none;">
@@ -540,7 +546,10 @@ const CAT_LABELS = {
     veg_shop: '🥬 خضار وفواكه', bakery: '🥖 فرن ومخبز', butcher: '🥩 ملحمة', clothing: '👕 ألبسة',
     electronics: '📱 إلكترونيات وصيانة جوالات', stationery: '📚 مكتبة وقرطاسية',
     car_wash: '🧼 مغسلة سيارات', medical_clinic: '🏥 عيادة طبية', hardware: '🔩 خردوات', other_service: '📦 خدمة عامة'
-};
+        heavy_equipment: '🚜 معدات ثقيلة (تركس / رافعة / باكر / نقار / حفارة آبار)',
+    bus_11: '🚐 باص 11 راكب',
+    pullman_bus: '🚌 باص بولمان كبير'
+    };
 
 let appState = { company: {}, settings: {}, trips: [], orders: [], active_providers: [], remaining_promo: 500 };
 let userCoords = { lat: '', lng: '' };
