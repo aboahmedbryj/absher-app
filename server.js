@@ -769,13 +769,32 @@ const server = http.createServer(function(req, res) {
             return sendJson(res, 200, { message: '📷 تم إرسال صورة الفاتورة فوراً إلى طالب الخدمة!' });
         }
 
-        if (req.method === 'POST' && pathname === '/api/orders/delete') {
+        if (req.method === 'POST' && path === '/api/orders/delete') {
             const before = db.service_orders.length;
             db.service_orders = db.service_orders.filter(function(o) { return Number(o.id) !== Number(data.order_id); });
             if (db.service_orders.length === before) return sendJson(res, 404, { error: 'الطلب غير موجود' });
             saveDB();
             return sendJson(res, 200, { message: 'تم حذف الطلب بنجاح' });
         }
+                // جلب المزودين المتاحين حسب المدينة والقسم
+                if (req.method === 'GET' && path === '/api/providers/available') {
+            const urlParams = new URL(req.url, `http://${req.headers.host}`).searchParams;
+            const city = urlParams.get('city') || 'دمشق';
+            const category = urlParams.get('category') || '';
+            const specialty = urlParams.get('specialty') || '';
+                    
+            const allProviders = db.providers || db.users || [];
+            const available = allProviders.filter(p => {
+                const isOnline = p.is_online === true;
+                const matchCity = !city || (p.city && p.city.includes(city));
+                const matchCategory = !category || p.service_category === category;
+                const matchSpecialty = !specialty || (p.sub_specialty && p.sub_specialty.includes(specialty));
+                return isOnline && matchCity && matchCategory && matchSpecialty;
+            });
+
+            return sendJson(res, 200, { success: true, providers: available });
+        }
+
 
         return sendJson(res, 404, { error: 'Not found' });
     });
