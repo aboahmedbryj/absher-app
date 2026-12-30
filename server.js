@@ -88,14 +88,38 @@ function syncToGoogleDrive(payload) {
     } catch (e) {}
 }
 const server = http.createServer(function(req, res) {
-    cleanExpiredTrips();
-    const reqUrl = new URL(req.url, 'http://localhost'), pathname = reqUrl.pathname;
-    if (req.method === 'GET' && pathname === '/') {
-        fs.readFile(path.join(__dirname, 'index.html'), function(err, content) {
-            res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-            res.end(err ? 'يرجى وضع ملف index.html' : content);
-        }); return;
+    function cleanExpiredTrips() {
+    const now = Date.now();
+    const beforeTrips = db.trips.length;
+    const removedTripIds = new Set();
+
+    db.trips = db.trips.filter(function(t) {
+        // إذا كانت الرحلة مفعّلة صراحةً فلا تُحذف تلقائياً أثناء التشغيل
+        const isActivated = t.is_active === true || t.activated === true;
+        if (isActivated) return true;
+
+        if (!t.departure_time) return true;
+        const ms = new Date(t.departure_time).getTime();
+        if (isNaN(ms)) return true;
+
+        // حذف تلقائي بعد انقضاء وقت الانطلاق إذا لم تكن مفعّلة
+        const expired = now >= ms;
+        if (expired) {
+            removedTripIds.add(Number(t.id));
+            return false;
+        }
+        return true;
+    });
+
+    if (removedTripIds.size > 0) {
+        db.bookings = db.bookings.filter(function(b) {
+            return !removedTripIds.has(Number(b.trip_id));
+        });
     }
+
+    if (db.trips.length !== beforeTrips) saveDB();
+}
+
     if (req.method === 'GET' && pathname === '/api/init') {
         const remainingPromo = Math.max(0, 500 - Object.keys(db.subscribers).length);
         return sendJson(res, 200, { company: db.company_shamcash, trips: db.trips, orders: db.service_orders, remaining_promo: remainingPromo });
