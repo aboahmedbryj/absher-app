@@ -8,8 +8,8 @@
         window.addEventListener('load', function() {
             setTimeout(function() {
                 var sp = document.getElementById('splashScreen');
-                if (sp) { sp.style.opacity = '0'; setTimeout(function() { sp.style.display = 'none'; }, 600); }
-            }, 2000);
+                if (sp) { sp.style.opacity = '0'; setTimeout(function() { sp.style.display = 'none'; }, 500); }
+            }, 1600);
         });
     </script>
     <style>
@@ -30,48 +30,29 @@
         .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
         .card-title { margin: 0 0 10px; color: #0f172a; font-size: 15px; border-bottom: 1px solid #f1f5f9; padding-bottom: 6px; }
         .promo-banner { background: linear-gradient(135deg, #065f46 0%, #047857 100%); color: #fff; padding: 12px; border-radius: 12px; margin-bottom: 12px; font-size: 12.5px; text-align: center; }
-        .shamcash-box { background: #fffbeb; border: 1.5px dashed #f59e0b; padding: 12px; border-radius: 10px; margin: 8px 0; font-size: 13px; color: #78350f; text-align: center; }
-        .qr-img { width: 160px; height: 160px; object-fit: contain; border: 2px solid #0284c7; border-radius: 10px; background: #fff; padding: 4px; margin: 8px auto; display: block; }
         .total-calc { background: #e0f2fe; color: #0369a1; padding: 10px; border-radius: 8px; font-weight: bold; text-align: center; margin: 8px 0; }
         input, select, textarea { width: 100%; padding: 11px; margin: 4px 0 10px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 13.5px; background: #f8fafc; font-family: inherit; }
         button { width: 100%; padding: 12px; background: #0f172a; color: #fff; border: none; border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer; }
-        button.btn-green { background: #15803d; }
-        button.btn-gold { background: #d97706; }
-        button.btn-red { background: #dc2626; padding: 8px 10px; font-size: 12px; width: auto; }
+        button.btn-green { background: #15803d; } button.btn-gold { background: #d97706; } button.btn-red { background: #dc2626; padding: 8px 10px; font-size: 12px; width: auto; }
         .res-box { margin-top: 10px; padding: 10px; border-radius: 8px; font-size: 13px; display: none; line-height: 1.6; }
         table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
-        th, td { border: 1px solid #e2e8f0; padding: 8px; text-align: right; }
-        th { background: #0f172a; color: #fff; }
+        th, td { border: 1px solid #e2e8f0; padding: 8px; text-align: right; } th { background: #0f172a; color: #fff; }
         .trip-item { border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; margin-bottom: 10px; background: #fff; }
-        .trip-actions { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
-        .trip-actions button { width: auto; flex: 1; padding: 9px 10px; font-size: 12.5px; }
+        .trip-actions { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; } .trip-actions button { width: auto; flex: 1; padding: 9px 10px; font-size: 12.5px; }
         .footer { text-align: center; padding: 14px; font-size: 12px; color: #475569; background: #fff; border-top: 1px solid #e2e8f0; }
     </style>
 </head>
 <body>
 <div class="phone">
-    <div id="splashScreen" style="position:fixed; inset:0; background:radial-gradient(circle at top, #1e3a8a 0%, #0f172a 70%, #020617 100%); z-index:99999; display:flex; flex-direction:column; justify-content:space-between; align-items:center; color:#fff; text-align:center; padding:40px 20px; transition:opacity 0.6s ease;">
-        <div style="margin-top:10px; background:rgba(255,255,255,0.08); border:1px solid rgba(253,230,138,0.3); padding:6px 16px; border-radius:20px; font-size:11.5px; color:#fde68a;">منصة النقل الذكي والخدمات المتكاملة</div>
-        <div>
-            <div style="background:#fff; padding:22px 34px; border-radius:32px; margin-bottom:22px;">
-                <div style="font-size:52px;">🛡️</div>
-                <div style="font-size:32px; font-weight:900; color:#0f172a;">أبشروا</div>
-                <div style="font-size:13px; font-weight:800; color:#0284c7; letter-spacing:3px;">ABSHIROU</div>
-            </div>
-            <div style="font-size:17px; font-weight:bold;">نوصلك، نخدمك، ونريح بالك</div>
-        </div>
-        <div style="font-size:12px; color:#fde68a;">FARADORAMASTECH LLC</div>
-    </div>
-
+    <div id="splashScreen" style="position:fixed; inset:0; background:#0f172a; z-index:99999; display:flex; align-items:center; justify-content:center; color:#fff; font-size:26px; font-weight:900; transition:opacity 0.5s ease;">أبشروا • ABSHIROU</div>
     <div class="header">
         <div class="header-top"><h1>أبشروا</h1><span class="brand-pill">جميع المحافظات</span></div>
-        <p style="margin:6px 0 0; font-size:12px; color:#e0f2fe;">سفر • أمانات • مقاضي • محروقات • مواد بناء</p>
+        <p style="margin:6px 0 0; font-size:12px; color:#e0f2fe;">سفر • أمانات • مقاضي وغاز • صيانة منزلية وورش • شاحنات</p>
     </div>
-
     <div class="content">
         <div class="sector-grid">
             <div id="secTravelBtn" class="sector-btn active" onclick="switchSector('travel')">🚗 سفر وأمانات</div>
-            <div id="secHomeBtn" class="sector-btn" onclick="switchSector('home')">🏠 مقاضي وغاز وصيدلية</div>
+            <div id="secHomeBtn" class="sector-btn" onclick="switchSector('home')">🏠 مقاضي، غاز وصيانة</div>
             <div id="secHeavyBtn" class="sector-btn" onclick="switchSector('heavy')">🚛 شاحنات ومواد بناء</div>
             <div onclick="alert('قريباً إن شاء الله: السفر والشحن الدولي إلى سوريا!')" class="sector-btn">🌍 سفر دولي</div>
         </div>
@@ -81,23 +62,13 @@
                 <div id="tabDriv" class="tab" onclick="switchTab('driver')">🚐 السائق والركاب</div>
                 <div id="tabSub" class="tab" onclick="switchTab('sub')">💳 الاشتراكات</div>
             </div>
-
             <div id="passengerSection">
                 <div id="myPrivateAlertBox" style="display:none; background:#fef3c7; border:2px solid #f59e0b; color:#92400e; padding:12px; border-radius:12px; margin-bottom:12px; font-size:13px; font-weight:bold; line-height:1.6;"></div>
-
                 <div style="display:flex; gap:8px;">
-                    <select id="filterOrigin" onchange="renderTrips()">
-                        <option value="">من: كل المحافظات</option>
-                        <option value="دمشق">دمشق</option><option value="حلب">حلب</option><option value="حمص">حمص</option><option value="دير الزور">دير الزور</option>
-                    </select>
-                    <select id="filterDest" onchange="renderTrips()">
-                        <option value="">إلى: كل المحافظات</option>
-                        <option value="دمشق">دمشق</option><option value="حلب">حلب</option><option value="حمص">حمص</option><option value="دير الزور">دير الزور</option>
-                    </select>
+                    <select id="filterOrigin" onchange="renderTrips()"><option value="">من: كل المحافظات</option><option value="دمشق">دمشق</option><option value="حلب">حلب</option><option value="حمص">حمص</option><option value="دير الزور">دير الزور</option></select>
+                    <select id="filterDest" onchange="renderTrips()"><option value="">إلى: كل المحافظات</option><option value="دمشق">دمشق</option><option value="حلب">حلب</option><option value="حمص">حمص</option><option value="دير الزور">دير الزور</option></select>
                 </div>
-
                 <div id="tripsList"></div>
-
                 <div id="bookingForm" class="card" style="display:none; border:2px solid #0284c7;">
                     <h4 id="selectedTripTitle" class="card-title"></h4>
                     <input type="hidden" id="selectedTripId">
@@ -109,55 +80,32 @@
                         <option value="heavy_parcel">📦 شحن طرد بالوزن (كغ)</option>
                     </select>
                     <input type="number" id="parcelWeight" style="display:none;" min="1" value="5" placeholder="الوزن بالكيلوغرام">
-
-                    <div style="background:#f0f9ff; border:1px solid #bae6fd; padding:10px; border-radius:8px; margin-bottom:10px;">
-                        <button type="button" style="background:#0284c7; font-size:12.5px;" onclick="detectLocation('custLocationUrl', 'locationStatus')">📍 التقط موقعي الحالي (GPS)</button>
-                        <input type="hidden" id="custLocationUrl">
-                        <div id="locationStatus" style="font-size:11.5px; color:#15803d; margin-top:5px; font-weight:bold;"></div>
-                        <input type="text" id="custLocationNote" placeholder="وصف إضافي لمكانك" style="margin-top:6px; margin-bottom:0; background:#fff;">
-                    </div>
-
-                    <select id="payMethod" onchange="toggleShamCashPay()">
-                        <option value="cash">💵 كاش عند الركوب</option>
-                        <option value="shamcash">💳 شام كاش</option>
-                    </select>
-                    <div id="shamCashPayDetails" class="shamcash-box" style="display:none;">
-                        <div>حساب شام كاش: <strong id="driverShamCashAcc"></strong></div>
-                        <img id="driverQrPreview" class="qr-img" src="" alt="باركود">
-                        <input type="text" id="txReference" placeholder="رقم إشعار شام كاش" style="background:#fff;">
-                    </div>
+                    <button type="button" style="background:#0284c7; margin-bottom:8px;" onclick="detectLocation('custLocationUrl', 'locationStatus')">📍 التقط موقعي الحالي (GPS)</button>
+                    <input type="hidden" id="custLocationUrl"><div id="locationStatus" style="font-size:12px; color:#15803d;"></div>
+                    <input type="text" id="custLocationNote" placeholder="وصف إضافي لمكانك">
+                    <select id="payMethod"><option value="cash">💵 كاش عند الركوب</option><option value="shamcash">💳 شام كاش</option></select>
+                    <input type="text" id="txReference" placeholder="رقم إشعار شام كاش (إن وجد)">
                     <input type="text" id="promoCode" placeholder="كود الخصم (ABSHIROU15)">
-                    <button onclick="confirmBooking()">تأكيد الحجز الآن</button>
+                    <button type="button" onclick="confirmBooking()">تأكيد الحجز الآن</button>
                     <div id="bookResult" class="res-box"></div>
                 </div>
-
                 <div id="ratingForm" class="card" style="display:none; border:2px solid #f59e0b; background:#fffbeb;">
                     <h4 class="card-title" style="color:#b45309;">⭐ تقييم الرحلة</h4>
                     <input type="hidden" id="rateTripId">
-                    <select id="rateStars">
-                        <option value="5">⭐⭐⭐⭐⭐ (5/5)</option><option value="4">⭐⭐⭐⭐ (4/5)</option>
-                        <option value="3">⭐⭐⭐ (3/5)</option><option value="2">⭐⭐ (2/5)</option><option value="1">⭐ (1/5)</option>
-                    </select>
-                    <button class="btn-gold" onclick="submitRating()">إرسال التقييم</button>
+                    <select id="rateStars"><option value="5">5/5</option><option value="4">4/5</option><option value="3">3/5</option><option value="2">2/5</option><option value="1">1/5</option></select>
+                    <button type="button" class="btn-gold" onclick="submitRating()">إرسال التقييم</button>
                 </div>
             </div>
-
             <div id="driverSection" style="display:none;">
                 <div class="card">
                     <h4 class="card-title">📋 رحلاتي النشطة (إنذار انطلاق لركاب الرحلة فقط):</h4>
                     <div style="display:flex; gap:6px; margin-bottom:8px;">
                         <input type="number" id="drvId" placeholder="رقم معرفك الخاص" style="margin:0;">
-                        <button style="width:auto; padding:0 16px;" onclick="loadDriverPanel()">تحديث</button>
+                        <button type="button" style="width:auto; padding:0 16px;" onclick="loadDriverPanel()">تحديث</button>
                     </div>
                     <div id="myActiveTripsList"></div>
-                    <div style="overflow-x:auto;">
-                        <table>
-                            <thead><tr><th>الراكب</th><th>الهاتف</th><th>النوع</th><th>الحالة</th></tr></thead>
-                            <tbody id="bookingsTableBody"><tr><td colspan="4" style="text-align:center;">لا يوجد ركاب</td></tr></tbody>
-                        </table>
-                    </div>
+                    <div style="overflow-x:auto;"><table><thead><tr><th>الراكب</th><th>الهاتف</th><th>النوع</th><th>الحالة</th></tr></thead><tbody id="bookingsTableBody"><tr><td colspan="4" style="text-align:center;">لا يوجد ركاب</td></tr></tbody></table></div>
                 </div>
-
                 <div class="card">
                     <h4 class="card-title">🚐 نشر رحلة جديدة:</h4>
                     <select id="drvVehicleCat"><option value="سيارة خاصة">سيارة خاصة</option><option value="سرفيس">سرفيس</option><option value="باص">باص</option></select>
@@ -166,66 +114,106 @@
                     <select id="drvDest"><option value="دمشق">دمشق</option><option value="حلب">حلب</option><option value="دير الزور">دير الزور</option></select>
                     <input type="text" id="drvDestDetail" placeholder="المنطقة أو الكراج للوصول">
                     <input type="datetime-local" id="drvDepartureTime">
-                    <input type="number" id="drvSeats" placeholder="المقاعد المتاحة">
-                    <input type="number" id="drvPrice" placeholder="سعر المقعد">
-                    <input type="number" id="drvLightParcelPrice" placeholder="سعر الأمانة الخفيفة">
-                    <input type="number" id="drvPricePerKg" placeholder="سعر الكيلو للشحن">
-                    <button class="btn-green" onclick="addTrip()">نشر الرحلة الآن</button>
+                    <input type="number" id="drvSeats" placeholder="المقاعد المتاحة"><input type="number" id="drvPrice" placeholder="سعر المقعد">
+                    <input type="number" id="drvLightParcelPrice" placeholder="سعر الأمانة الخفيفة"><input type="number" id="drvPricePerKg" placeholder="سعر الكيلو للشحن">
+                    <button type="button" class="btn-green" onclick="addTrip()">نشر الرحلة الآن</button>
                     <div id="addResult" class="res-box"></div>
                 </div>
             </div>
-
             <div id="subSection" style="display:none;">
                 <div class="promo-banner"><span id="promoCounterBadge">المتبقي من العرض: 500 مقعد</span></div>
                 <div class="card">
-                    <h4 class="card-title">⚡ تفعيل الاشتراك الشهري</h4>
-                    <select id="subPlanMode" onchange="calculateSubTotal()"><option value="free21">21 يوماً مجاناً</option><option value="paid30">30 يوماً (خصم 15%)</option></select>
-                    <select id="subVehicleType" onchange="calculateSubTotal()">
-                        <option value="home">المنازل (1$)</option><option value="moto">موتور (2$)</option>
-                        <option value="local_van">سرفيس/غاز (5$)</option><option value="truck_bus">شاحنة/باص (8$)</option><option value="office">مكتب (15$)</option>
+                    <h4 class="card-title">⚡ تفعيل الاشتراك الشهري (ليرة جديدة)</h4>
+                    <select id="subPlanMode" onchange="calculateSubTotal()"><option value="free21">🎁 21 يوماً مجاناً</option><option value="paid30">💳 اشتراك شهري (30 يوماً - خصم 15%)</option></select>
+                    <select id="subVehicleType" onchange="toggleSubDropdowns(); calculateSubTotal();">
+                        <option value="home">🏠 المنزل (100 ل.س)</option>
+                        <option value="moto">🛵 مندوب موتور (150 ل.س)</option>
+                        <option value="home_maintenance">🔧 فني صيانة منزلية (180 ل.س)</option>
+                        <option value="private_car">🚘 سيارة صغيرة خاصة (250 ل.س)</option>
+                        <option value="provider">🏪 مزود / محل / منشأة (200–350 ل.س)</option>
+                        <option value="workshop">🛠️ ورشة صيانة (400 ل.س)</option>
+                        <option value="tanker">🛢️ صهريج ماء أو مازوت (500 ل.س)</option>
+                        <option value="trucks">🚛 شاحنات — أفراد أو شركة (500 / 600 ل.س)</option>
                     </select>
+                    <div id="providerCategoryBox" style="display:none;">
+                        <select id="subProviderCategory" onchange="calculateSubTotal()">
+                            <option value="gas_cylinder" data-price="240">🫧 جرة غاز / موزّع غاز (240 ل.س)</option>
+                            <option value="gas_station" data-price="350">⛽ كازية / محطة وقود (350 ل.س)</option>
+                            <option value="pharmacy" data-price="300">💊 صيدلية (300 ل.س)</option>
+                            <option value="supermarket" data-price="320">🛒 سوبر ماركت (320 ل.س)</option>
+                            <option value="veg_shop" data-price="200">🥬 محل خضار وفواكه (200 ل.س)</option>
+                            <option value="bakery" data-price="220">🥖 مخبز (220 ل.س)</option>
+                            <option value="butcher" data-price="280">🥩 ملحمة (280 ل.س)</option>
+                            <option value="hardware" data-price="350">🧱 مواد بناء (350 ل.س)</option>
+                        </select>
+                    </div>
+                    <div id="truckOwnerTypeBox" style="display:none;">
+                        <select id="subTruckOwnerType" onchange="toggleSubDropdowns(); calculateSubTotal();">
+                            <option value="individual">👤 أفراد (شاحنة فردية — 500 ل.س)</option>
+                            <option value="company">🏢 شركة (600 ل.س لكل شاحنة)</option>
+                        </select>
+                    </div>
                     <input type="number" id="vehiclesCount" value="1" min="1" onchange="calculateSubTotal()">
-                    <div id="totalSubDisplay" class="total-calc">المطلوب الآن: 0 ل.س</div>
-                    <input type="text" id="subNewName" placeholder="الاسم الكامل">
-                    <input type="tel" id="subNewPhone" placeholder="رقم الهاتف">
-                    <input type="text" id="subShamCashAcc" placeholder="حساب شام كاش">
-                    <input type="text" id="subTxId" placeholder="رقم إشعار شام كاش">
-                    <button onclick="activateSub()">تفعيل الاشتراك</button>
-                    <div id="subResult" class="res-box"></div>
+                    <div id="totalSubDisplay" class="total-calc">المطلوب الآن: 0 ل.س جديدة</div>
+                    <input type="text" id="subNewName" placeholder="الاسم الكامل أو اسم المنشأة/الورشة"><input type="tel" id="subNewPhone" placeholder="رقم الهاتف">
+                    <input type="text" id="subShamCashAcc" placeholder="حساب شام كاش"><input type="text" id="subTxId" placeholder="رقم إشعار شام كاش">
+                    <button type="button" onclick="activateSub()">تفعيل الاشتراك</button><div id="subResult" class="res-box"></div>
                 </div>
             </div>
         </div>
-
         <div id="ordersSectorBox" style="display:none;">
+            <div class="card" style="border:1.5px solid #0284c7; background:#f0f9ff;">
+                <h4 id="sectorHeaderTitle" class="card-title">🛒 خدمات وطلبات أبشروا</h4>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="button" class="btn-gold" style="flex:1; min-width:180px;" onclick="openSectorSubscription()">💳 اشتراك المندوبين والمزودين والورش</button>
+                    <button type="button" style="flex:1; min-width:140px; background:#0284c7;" onclick="switchSector('travel')">🚗 العودة للسفر</button>
+                </div>
+            </div>
             <div class="card">
                 <h4 class="card-title">🛒 إرسال طلب خدمة</h4>
-                <input type="text" id="ordName" placeholder="الاسم الكامل">
-                <input type="tel" id="ordPhone" placeholder="رقم الهاتف">
-                <select id="ordProvince"><option value="دمشق">دمشق</option><option value="حلب">حلب</option><option value="دير الزور">دير الزور</option></select>
+                <input type="text" id="ordName" placeholder="الاسم الكامل"><input type="tel" id="ordPhone" placeholder="رقم الهاتف">
+                <select id="ordProvince"><option value="دمشق">دمشق</option><option value="حلب">حلب</option><option value="حمص">حمص</option><option value="دير الزور">دير الزور</option></select>
+                <select id="ordProviderCategory">
+                    <option value="all">عام / أي مزود</option><option value="gas_cylinder">جرة غاز</option>
+                    <option value="gas_station">كازية</option><option value="pharmacy">صيدلية</option>
+                    <option value="supermarket">سوبر ماركت</option><option value="veg_shop">محل خضار</option>
+                    <option value="home_maintenance">صيانة منزلية</option><option value="workshop">ورشة صيانة</option>
+                </select>
+                <div id="truckOrderFields" style="display:none;">
+                    <input type="text" id="ordTruckType" placeholder="نوع الشاحنة (قالب، قلاب، براد)">
+                    <input type="text" id="ordApproxWeight" placeholder="الوزن التقريبي (طن)">
+                    <input type="text" id="ordPickupPoint" placeholder="نقطة التحميل">
+                </div>
                 <textarea id="ordDetails" placeholder="تفاصيل الطلب"></textarea>
-                <button class="btn-green" onclick="addServiceOrder()">إرسال الطلب</button>
+                <button type="button" class="btn-green" onclick="addServiceOrder()">إرسال الطلب</button>
+            </div>
+            <div class="card" style="padding:10px;">
+                <select id="filterOrderCategory" onchange="renderOrders()" style="margin:0;">
+                    <option value="">فلترة الطلبات: الكل</option><option value="gas_cylinder">جرة غاز</option>
+                    <option value="gas_station">كازية</option><option value="pharmacy">صيدلية</option>
+                    <option value="supermarket">سوبر ماركت</option><option value="veg_shop">محل خضار</option>
+                    <option value="home_maintenance">صيانة منزلية</option><option value="workshop">ورشة صيانة</option>
+                </select>
             </div>
             <div id="ordersList"></div>
         </div>
     </div>
-
     <div class="footer">Faradoramastech للتجارة والحلول الذكية • أبشروا</div>
 </div>
 <script>
-    var allTrips = [], exchangeRate = 150, currentSector = 'travel', subQrBase64 = '';
+    var allTrips = [], allOrders = [], exchangeRate = 150, currentSector = 'travel', subQrBase64 = '';
     var passengerEventSource = null, driverEventSource = null;
 
     function switchSector(sec) {
         currentSector = sec;
-        ['travel', 'home', 'heavy'].forEach(function(k) {
-            var btn = document.getElementById('sec' + k.charAt(0).toUpperCase() + k.slice(1) + 'Btn');
-            if (btn) btn.classList.toggle('active', sec === k);
-        });
+        var mapIds = { travel: 'secTravelBtn', home: 'secHomeBtn', heavy: 'secHeavyBtn' };
+        Object.keys(mapIds).forEach(function(k) { var b = document.getElementById(mapIds[k]); if (b) b.classList.toggle('active', sec === k); });
         document.getElementById('travelSectorBox').style.display = sec === 'travel' ? 'block' : 'none';
         document.getElementById('ordersSectorBox').style.display = sec !== 'travel' ? 'block' : 'none';
+        document.getElementById('truckOrderFields').style.display = sec === 'heavy' ? 'block' : 'none';
+        document.getElementById('sectorHeaderTitle').innerText = sec === 'heavy' ? '🚛 شاحنات ومواد بناء — اشتراك الشركات والأفراد' : '🏠 مقاضي، غاز وصيانة — اشتراك المزودين والورش';
         if (sec !== 'travel') loadServiceOrders();
     }
-
     function switchTab(tab) {
         document.getElementById('tabPass').classList.toggle('active', tab === 'passenger');
         document.getElementById('tabDriv').classList.toggle('active', tab === 'driver');
@@ -233,217 +221,134 @@
         document.getElementById('passengerSection').style.display = tab === 'passenger' ? 'block' : 'none';
         document.getElementById('driverSection').style.display = tab === 'driver' ? 'block' : 'none';
         document.getElementById('subSection').style.display = tab === 'sub' ? 'block' : 'none';
-        if (tab === 'driver') {
-            var savedSub = localStorage.getItem('abshirou_sub_id');
-            if (savedSub && !document.getElementById('drvId').value) document.getElementById('drvId').value = savedSub;
-            loadDriverPanel();
-        }
+        if (tab === 'driver') { var s = localStorage.getItem('abshirou_sub_id'); if (s && !document.getElementById('drvId').value) document.getElementById('drvId').value = s; loadDriverPanel(); }
     }
-
     function toggleWeightInput() { document.getElementById('parcelWeight').style.display = document.getElementById('bookType').value === 'heavy_parcel' ? 'block' : 'none'; }
-    function toggleShamCashPay() { document.getElementById('shamCashPayDetails').style.display = document.getElementById('payMethod').value === 'shamcash' ? 'block' : 'none'; }
-
+    function toggleSubDropdowns() {
+        var v = document.getElementById('subVehicleType').value, c = document.getElementById('vehiclesCount');
+        document.getElementById('providerCategoryBox').style.display = v === 'provider' ? 'block' : 'none';
+        document.getElementById('truckOwnerTypeBox').style.display = v === 'trucks' ? 'block' : 'none';
+        if (v === 'trucks') {
+            var isInd = document.getElementById('subTruckOwnerType').value === 'individual';
+            if (isInd) c.value = 1; c.disabled = isInd;
+        } else c.disabled = false;
+    }
+    function getSubUnitPrice() {
+        var v = document.getElementById('subVehicleType').value;
+        if (v === 'provider') { var o = document.getElementById('subProviderCategory').selectedOptions[0]; return o ? (parseInt(o.getAttribute('data-price'), 10) || 250) : 250; }
+        if (v === 'trucks') return document.getElementById('subTruckOwnerType').value === 'company' ? 600 : 500;
+        return ({ home: 100, moto: 150, home_maintenance: 180, private_car: 250, workshop: 400, tanker: 500 })[v] || 100;
+    }
     function calculateSubTotal() {
-        var mode = document.getElementById('subPlanMode').value, vType = document.getElementById('subVehicleType').value;
-        var count = parseInt(document.getElementById('vehiclesCount').value, 10) || 1, display = document.getElementById('totalSubDisplay');
-        if (mode === 'free21') { display.innerHTML = 'المطلوب الآن: 0 ل.س (21 يوماً مجاناً)'; return; }
-        var usdMap = { home: 1, moto: 2, local_van: 5, truck_bus: 8, office: 15 };
-        var usd = (usdMap[vType] || 1) * count;
-        display.innerHTML = 'المطلوب بعد خصم 15%: ' + Math.round(usd * exchangeRate * 0.85).toLocaleString() + ' ل.س جديدة (' + usd + '$)';
+        toggleSubDropdowns();
+        var d = document.getElementById('totalSubDisplay');
+        if (document.getElementById('subPlanMode').value === 'free21') { d.innerHTML = 'المطلوب الآن: 0 ل.س جديدة (21 يوماً مجاناً)'; return; }
+        var v = document.getElementById('subVehicleType').value, count = Math.max(1, parseInt(document.getElementById('vehiclesCount').value, 10) || 1);
+        if (v === 'trucks' && document.getElementById('subTruckOwnerType').value === 'individual') count = 1;
+        var base = getSubUnitPrice() * count;
+        d.innerHTML = 'المطلوب بعد خصم 15%: ' + Math.round(base * 0.85).toLocaleString() + ' ل.س جديدة (الأساسي: ' + base.toLocaleString() + ')';
     }
-
-    function detectLocation(urlInputId, statusDivId) {
-        var statusEl = document.getElementById(statusDivId);
-        if (!navigator.geolocation) { statusEl.innerText = 'المتصفح لا يدعم GPS.'; return; }
-        navigator.geolocation.getCurrentPosition(function(pos) {
-            document.getElementById(urlInputId).value = 'https://www.google.com/maps?q=' + pos.coords.latitude + ',' + pos.coords.longitude;
-            statusEl.innerText = '✅ تم تحديد موقعك بنجاح!';
-        }, function() { statusEl.innerText = '⚠️ تعذر الوصول للـ GPS.'; });
+    function openSectorSubscription() {
+        document.getElementById('travelSectorBox').style.display = 'block'; document.getElementById('ordersSectorBox').style.display = 'none';
+        switchTab('sub');
+        var sel = document.getElementById('subVehicleType');
+        if (currentSector === 'heavy') { sel.value = 'trucks'; document.getElementById('subTruckOwnerType').value = 'company'; }
+        else { sel.value = 'provider'; document.getElementById('subProviderCategory').value = 'gas_cylinder'; }
+        toggleSubDropdowns(); calculateSubTotal();
     }
-
+    function detectLocation(urlId, stId) {
+        if (!navigator.geolocation) return;
+        navigator.geolocation.getCurrentPosition(function(p) {
+            document.getElementById(urlId).value = 'https://www.google.com/maps?q=' + p.coords.latitude + ',' + p.coords.longitude;
+            document.getElementById(stId).innerText = '✅ تم تحديد موقعك!';
+        });
+    }
     function loadTrips() {
         fetch('/api/init').then(function(r) { return r.json(); }).then(function(data) {
-            allTrips = data.trips || [];
+            allTrips = data.trips || []; allOrders = data.orders || [];
             if (data.company && data.company.exchange_rate) exchangeRate = data.company.exchange_rate;
             document.getElementById('promoCounterBadge').innerText = 'المتبقي من العرض: ' + (data.remaining_promo ?? 500) + ' مقعد';
-            calculateSubTotal(); renderTrips(); syncStoredAlertWithAckButton();
+            calculateSubTotal(); renderTrips(); renderOrders(); syncStoredAlertWithAckButton();
         });
     }
-
     function renderTrips() {
-        var origin = document.getElementById('filterOrigin').value, dest = document.getElementById('filterDest').value;
-        var list = allTrips.filter(function(t) { return (!origin || t.origin === origin) && (!dest || t.destination === dest); });
-        var container = document.getElementById('tripsList');
-        container.innerHTML = list.length ? list.map(function(t) {
-            return '<div class="trip-item"><div><strong>' + t.origin + ' ⬅️ ' + t.destination + '</strong></div>' +
-                '<div style="font-size:12px; color:#475569;">الكابتن: ' + t.driver_name + ' • ⭐ ' + (t.rating || 5) + ' • مقاعد: ' + t.available_seats + '</div>' +
-                (t.status_alert ? '<div style="margin-top:6px; color:#b45309; font-weight:bold;">' + t.status_alert + '</div>' : '') +
-                '<div class="trip-actions"><button onclick="selectTrip(' + t.id + ')">حجز / شحن</button></div></div>';
-        }).join('') : '<div class="card" style="text-align:center;">لا توجد رحلات متاحة حالياً</div>';
+        var o = document.getElementById('filterOrigin').value, d = document.getElementById('filterDest').value;
+        var list = allTrips.filter(function(t) { return (!o || t.origin === o) && (!d || t.destination === d); });
+        document.getElementById('tripsList').innerHTML = list.length ? list.map(function(t) {
+            return '<div class="trip-item"><strong>' + t.origin + ' ⬅️ ' + t.destination + '</strong><div>الكابتن: ' + t.driver_name + ' • مقاعد: ' + t.available_seats + '</div>' + (t.status_alert ? '<div style="color:#b45309;font-weight:bold;">' + t.status_alert + '</div>' : '') + '<div class="trip-actions"><button type="button" onclick="selectTrip(' + t.id + ')">حجز / شحن</button></div></div>';
+        }).join('') : '<div class="card" style="text-align:center;">لا توجد رحلات متاحة</div>';
     }
-
-    function selectTrip(tripId) {
-        var trip = allTrips.find(function(t) { return t.id === tripId; });
-        if (!trip) return;
-        document.getElementById('selectedTripId').value = trip.id;
-        document.getElementById('selectedTripTitle').innerText = 'حجز رحلة: ' + trip.origin + ' ⬅️ ' + trip.destination;
-        document.getElementById('driverShamCashAcc').innerText = trip.shamcash_account || 'غير متوفر';
-        var qrImg = document.getElementById('driverQrPreview');
-        if (trip.qr_image) { qrImg.src = trip.qr_image; qrImg.style.display = 'block'; } else { qrImg.style.display = 'none'; }
-        document.getElementById('bookingForm').style.display = 'block';
-        document.getElementById('ratingForm').style.display = 'block';
-        document.getElementById('rateTripId').value = trip.id;
-    }
-
+    function selectTrip(id) { var t = allTrips.find(function(x) { return x.id === id; }); if (!t) return; document.getElementById('selectedTripId').value = t.id; document.getElementById('selectedTripTitle').innerText = 'حجز: ' + t.origin + ' ⬅️ ' + t.destination; document.getElementById('bookingForm').style.display = 'block'; document.getElementById('ratingForm').style.display = 'block'; document.getElementById('rateTripId').value = t.id; }
     function confirmBooking() {
         var phone = document.getElementById('custPhone').value.trim();
-        fetch('/api/trips/book', {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                trip_id: document.getElementById('selectedTripId').value, customer_name: document.getElementById('custName').value,
-                customer_phone: phone, booking_type: document.getElementById('bookType').value, weight_kg: document.getElementById('parcelWeight').value,
-                location_url: document.getElementById('custLocationUrl').value, location_note: document.getElementById('custLocationNote').value,
-                pay_method: document.getElementById('payMethod').value, tx_reference: document.getElementById('txReference').value,
-                promo_code: document.getElementById('promoCode').value
-            })
-        }).then(function(r) { return r.json().then(function(d) { return { ok: r.ok, d: d }; }); }).then(function(res) {
-            var b = document.getElementById('bookResult'); b.style.display = 'block'; b.style.background = res.ok ? '#dcfce7' : '#fee2e2';
-            b.innerHTML = res.ok ? '✅ ' + res.d.status + ' (' + res.d.final_price + ' ل.س)' : '❌ ' + res.d.error;
-            if (res.ok && phone) { localStorage.setItem('abshirou_cust_phone', phone); startPassengerLiveAlerts(); loadTrips(); }
-        });
+        fetch('/api/trips/book', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ trip_id: document.getElementById('selectedTripId').value, customer_name: document.getElementById('custName').value, customer_phone: phone, booking_type: document.getElementById('bookType').value, weight_kg: document.getElementById('parcelWeight').value, location_url: document.getElementById('custLocationUrl').value, location_note: document.getElementById('custLocationNote').value, pay_method: document.getElementById('payMethod').value, tx_reference: document.getElementById('txReference').value, promo_code: document.getElementById('promoCode').value }) })
+            .then(function(r) { return r.json().then(function(d) { return { ok: r.ok, d: d }; }); }).then(function(res) {
+                var b = document.getElementById('bookResult'); b.style.display = 'block'; b.style.background = res.ok ? '#dcfce7' : '#fee2e2'; b.innerHTML = res.ok ? '✅ ' + res.d.status + ' (' + res.d.final_price + ' ل.س)' : '❌ ' + res.d.error;
+                if (res.ok && phone) { localStorage.setItem('abshirou_cust_phone', phone); startPassengerLiveAlerts(); loadTrips(); }
+            });
     }
-
-    function submitRating() {
-        fetch('/api/trips/rate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ trip_id: document.getElementById('rateTripId').value, stars: document.getElementById('rateStars').value }) })
-            .then(function(r) { return r.json(); }).then(function(res) { alert(res.message || res.error); loadTrips(); });
-    }
-
+    function submitRating() { fetch('/api/trips/rate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ trip_id: document.getElementById('rateTripId').value, stars: document.getElementById('rateStars').value }) }).then(function(r) { return r.json(); }).then(function(res) { alert(res.message || res.error); }); }
     function startPassengerLiveAlerts() {
-        var phone = (localStorage.getItem('abshirou_cust_phone') || document.getElementById('custPhone').value || '').trim();
-        if (!phone) return;
+        var p = (localStorage.getItem('abshirou_cust_phone') || document.getElementById('custPhone').value || '').trim(); if (!p) return;
         if (passengerEventSource) passengerEventSource.close();
-        passengerEventSource = new EventSource('/api/events?phone=' + encodeURIComponent(phone));
-        passengerEventSource.addEventListener('trip_alert', function(e) {
-            try { renderPrivateAlertBanner(JSON.parse(e.data)); } catch (err) {}
-        });
+        passengerEventSource = new EventSource('/api/events?phone=' + encodeURIComponent(p));
+        passengerEventSource.addEventListener('trip_alert', function(e) { try { renderPrivateAlertBanner(JSON.parse(e.data)); } catch (err) {} });
     }
-
     function renderPrivateAlertBanner(b) {
         var box = document.getElementById('myPrivateAlertBox');
-        if (!box) return;
-        var ackHtml = b.alert_ack ? '<div style="margin-top:6px; color:#15803d;">✅ تم إبلاغ الكابتن باستلام التنبيه.</div>'
-            : '<button type="button" class="btn-green" style="margin-top:8px;" onclick="ackTripAlert(' + b.booking_id + ')">✅ وصلني التنبيه / متوجه الآن</button>';
-        box.innerHTML = '<div>' + (b.message || b.trip_alert) + '</div>' + ackHtml;
-        box.style.display = 'block';
+        var ack = b.alert_ack ? '<div style="color:#15803d;">✅ تم تأكيد الاستلام</div>' : '<button type="button" class="btn-green" style="margin-top:8px;" onclick="ackTripAlert(' + b.booking_id + ')">✅ وصلني التنبيه / متوجه الآن</button>';
+        box.innerHTML = '<div>' + (b.message || b.trip_alert) + '</div>' + ack; box.style.display = 'block';
     }
-
-    function ackTripAlert(bookingId) {
-        var phone = (localStorage.getItem('abshirou_cust_phone') || document.getElementById('custPhone').value || '').trim();
-        if (!phone) return alert('يرجى إدخال رقم الهاتف أولاً');
-        fetch('/api/bookings/ack', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ booking_id: bookingId, customer_phone: phone }) })
-            .then(function(r) { return r.json().then(function(d) { return { ok: r.ok, d: d }; }); })
-            .then(function(res) { alert(res.ok ? res.d.message : (res.d.error || 'تعذر التأكيد')); if (res.ok) syncStoredAlertWithAckButton(); });
+    function ackTripAlert(id) {
+        var p = (localStorage.getItem('abshirou_cust_phone') || document.getElementById('custPhone').value || '').trim();
+        fetch('/api/bookings/ack', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ booking_id: id, customer_phone: p }) }).then(function(r) { return r.json(); }).then(function(res) { alert(res.message || res.error); syncStoredAlertWithAckButton(); });
     }
-
     function syncStoredAlertWithAckButton() {
-        var phone = (localStorage.getItem('abshirou_cust_phone') || document.getElementById('custPhone').value || '').trim();
-        var box = document.getElementById('myPrivateAlertBox');
-        if (!box || !phone) { if (box) box.style.display = 'none'; return; }
-        fetch('/api/bookings?phone=' + encodeURIComponent(phone)).then(function(r) { return r.json(); }).then(function(list) {
+        var p = (localStorage.getItem('abshirou_cust_phone') || document.getElementById('custPhone').value || '').trim(), box = document.getElementById('myPrivateAlertBox');
+        if (!p) { box.style.display = 'none'; return; }
+        fetch('/api/bookings?phone=' + encodeURIComponent(p)).then(function(r) { return r.json(); }).then(function(list) {
             var alerts = (list || []).filter(function(b) { return b.trip_alert; });
             if (!alerts.length) { box.style.display = 'none'; return; }
-            box.innerHTML = alerts.map(function(b) {
-                var btn = b.alert_ack ? '<div style="margin-top:4px; color:#15803d;">✅ تم تأكيد الاستلام</div>'
-                    : '<button type="button" class="btn-green" style="margin-top:6px;" onclick="ackTripAlert(' + b.booking_id + ')">✅ وصلني التنبيه / متوجه الآن</button>';
-                return '<div>' + b.trip_alert + btn + '</div>';
-            }).join('<hr>');
+            box.innerHTML = alerts.map(function(b) { return '<div>' + b.trip_alert + (b.alert_ack ? '<div style="color:#15803d;">✅ تم التأكيد</div>' : '<button type="button" class="btn-green" style="margin-top:6px;" onclick="ackTripAlert(' + b.booking_id + ')">✅ وصلني التنبيه / متوجه الآن</button>') + '</div>'; }).join('<hr>');
             box.style.display = 'block';
         }).catch(function() {});
     }
-
     function startDriverLiveAcks() {
-        var subId = parseInt(document.getElementById('drvId').value, 10);
-        if (!subId) return;
+        var s = parseInt(document.getElementById('drvId').value, 10); if (!s) return;
         if (driverEventSource) driverEventSource.close();
-        driverEventSource = new EventSource('/api/events?sub_id=' + subId);
-        driverEventSource.addEventListener('passenger_ack', function(e) {
-            try { var ack = JSON.parse(e.data); alert('✅ الراكب ' + (ack.customer_name || ack.customer_phone) + ' أكّد استلام التنبيه ومتوجه الآن!'); loadDriverPanel(); } catch (err) {}
-        });
+        driverEventSource = new EventSource('/api/events?sub_id=' + s);
+        driverEventSource.addEventListener('passenger_ack', function(e) { try { var a = JSON.parse(e.data); alert('✅ الراكب ' + (a.customer_name || a.customer_phone) + ' أكّد الاستلام ومتوجه!'); loadDriverPanel(); } catch (err) {} });
     }
-
     function loadDriverPanel() {
-        var subId = parseInt(document.getElementById('drvId').value, 10), tripsContainer = document.getElementById('myActiveTripsList'), tbody = document.getElementById('bookingsTableBody');
-        if (!subId) { tripsContainer.innerHTML = ''; tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">أدخل رقم معرفك</td></tr>'; return; }
+        var s = parseInt(document.getElementById('drvId').value, 10), tc = document.getElementById('myActiveTripsList'), tb = document.getElementById('bookingsTableBody');
+        if (!s) { tc.innerHTML = ''; tb.innerHTML = '<tr><td colspan="4" style="text-align:center;">أدخل معرفك</td></tr>'; return; }
         startDriverLiveAcks();
-        var myTrips = allTrips.filter(function(t) { return Number(t.sub_id) === subId; });
-        tripsContainer.innerHTML = myTrips.map(function(t) {
-            return '<div class="trip-item"><strong>' + t.origin + ' ⬅️ ' + t.destination + '</strong><div class="trip-actions">' +
-                '<button class="btn-gold" onclick="sendTripAlert(' + t.id + ')">🚨 إنذار انطلاق لركاب الرحلة</button>' +
-                '<button class="btn-red" onclick="deleteTrip(' + t.id + ')">حذف</button></div></div>';
-        }).join('');
-        fetch('/api/bookings?sub_id=' + subId).then(function(r) { return r.json(); }).then(function(bookings) {
-            tbody.innerHTML = bookings.length ? bookings.map(function(b) {
-                var st = b.alert_ack ? '✅ استلم ومتوجه' : (b.trip_alert ? '⏳ أُرسل التنبيه' : b.payment_status);
-                return '<tr><td>' + (b.customer_name || '-') + '</td><td>' + b.customer_phone + '</td><td>' + b.type + '</td><td>' + st + '</td></tr>';
-            }).join('') : '<tr><td colspan="4" style="text-align:center;">لا يوجد ركاب</td></tr>';
-        });
+        tc.innerHTML = allTrips.filter(function(t) { return Number(t.sub_id) === s; }).map(function(t) { return '<div class="trip-item"><strong>' + t.origin + ' ⬅️ ' + t.destination + '</strong><div class="trip-actions"><button type="button" class="btn-gold" onclick="sendTripAlert(' + t.id + ')">🚨 إنذار انطلاق لركاب الرحلة</button><button type="button" class="btn-red" onclick="deleteTrip(' + t.id + ')">حذف</button></div></div>'; }).join('');
+        fetch('/api/bookings?sub_id=' + s).then(function(r) { return r.json(); }).then(function(bs) { tb.innerHTML = bs.length ? bs.map(function(b) { return '<tr><td>' + (b.customer_name || '-') + '</td><td>' + b.customer_phone + '</td><td>' + b.type + '</td><td>' + (b.alert_ack ? '✅ استلم ومتوجه' : (b.trip_alert ? '⏳ أُرسل التنبيه' : b.payment_status)) + '</td></tr>'; }).join('') : '<tr><td colspan="4" style="text-align:center;">لا يوجد ركاب</td></tr>'; });
     }
-
-    function sendTripAlert(tripId) {
-        var subId = parseInt(document.getElementById('drvId').value, 10);
-        if (!subId) return alert('يرجى إدخال رقم معرفك أولاً');
-        fetch('/api/trips/notify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ trip_id: tripId, sub_id: subId }) })
-            .then(function(r) { return r.json(); }).then(function(res) { alert(res.message || res.error); loadDriverPanel(); });
-    }
-
-    function deleteTrip(tripId) {
-        var subId = parseInt(document.getElementById('drvId').value, 10);
-        fetch('/api/trips/delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ trip_id: tripId, sub_id: subId }) })
-            .then(function(r) { return r.json(); }).then(function(res) { alert(res.message || res.error); loadTrips(); loadDriverPanel(); });
-    }
-
+    function sendTripAlert(id) { var s = parseInt(document.getElementById('drvId').value, 10); fetch('/api/trips/notify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ trip_id: id, sub_id: s }) }).then(function(r) { return r.json(); }).then(function(res) { alert(res.message || res.error); loadDriverPanel(); }); }
+    function deleteTrip(id) { var s = parseInt(document.getElementById('drvId').value, 10); fetch('/api/trips/delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ trip_id: id, sub_id: s }) }).then(function(r) { return r.json(); }).then(function(res) { alert(res.message || res.error); loadTrips(); loadDriverPanel(); }); }
     function addTrip() {
-        var subId = localStorage.getItem('abshirou_sub_id') || document.getElementById('drvId').value;
-        fetch('/api/trips/add', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
-            sub_id: subId, vehicle_type: document.getElementById('drvVehicleCat').value, origin: document.getElementById('drvOrigin').value,
-            origin_detail: document.getElementById('drvOriginDetail').value, destination: document.getElementById('drvDest').value,
-            destination_detail: document.getElementById('drvDestDetail').value, departure_time: document.getElementById('drvDepartureTime').value,
-            available_seats: document.getElementById('drvSeats').value, base_price: document.getElementById('drvPrice').value,
-            light_parcel_price: document.getElementById('drvLightParcelPrice').value, price_per_kg: document.getElementById('drvPricePerKg').value
-        }) }).then(function(r) { return r.json().then(function(d) { return { ok: r.ok, d: d }; }); }).then(function(res) {
-            var b = document.getElementById('addResult'); b.style.display = 'block'; b.style.background = res.ok ? '#dcfce7' : '#fee2e2';
-            b.innerHTML = res.ok ? '✅ ' + res.d.message : '❌ ' + res.d.error;
-            if (res.ok) { loadTrips(); loadDriverPanel(); }
-        });
+        var s = localStorage.getItem('abshirou_sub_id') || document.getElementById('drvId').value;
+        fetch('/api/trips/add', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sub_id: s, vehicle_type: document.getElementById('drvVehicleCat').value, origin: document.getElementById('drvOrigin').value, origin_detail: document.getElementById('drvOriginDetail').value, destination: document.getElementById('drvDest').value, destination_detail: document.getElementById('drvDestDetail').value, departure_time: document.getElementById('drvDepartureTime').value, available_seats: document.getElementById('drvSeats').value, base_price: document.getElementById('drvPrice').value, light_parcel_price: document.getElementById('drvLightParcelPrice').value, price_per_kg: document.getElementById('drvPricePerKg').value }) })
+            .then(function(r) { return r.json().then(function(d) { return { ok: r.ok, d: d }; }); }).then(function(res) { var b = document.getElementById('addResult'); b.style.display = 'block'; b.style.background = res.ok ? '#dcfce7' : '#fee2e2'; b.innerHTML = res.ok ? '✅ ' + res.d.message : '❌ ' + res.d.error; if (res.ok) { loadTrips(); loadDriverPanel(); } });
     }
-
     function addServiceOrder() {
-        fetch('/api/orders/add', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
-            sector: currentSector, customer_name: document.getElementById('ordName').value, customer_phone: document.getElementById('ordPhone').value,
-            province: document.getElementById('ordProvince').value, details: document.getElementById('ordDetails').value
-        }) }).then(function(r) { return r.json(); }).then(function(res) { alert(res.message || res.error); loadServiceOrders(); });
+        fetch('/api/orders/add', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sector: currentSector, provider_category: document.getElementById('ordProviderCategory').value, province: document.getElementById('ordProvince').value, truck_type: document.getElementById('ordTruckType').value, approx_weight: document.getElementById('ordApproxWeight').value, pickup_point: document.getElementById('ordPickupPoint').value, customer_name: document.getElementById('ordName').value, customer_phone: document.getElementById('ordPhone').value, details: document.getElementById('ordDetails').value }) })
+            .then(function(r) { return r.json(); }).then(function(res) { alert(res.message || res.error); loadServiceOrders(); });
     }
-
-    function loadServiceOrders() {
-        fetch('/api/init').then(function(r) { return r.json(); }).then(function(data) {
-            document.getElementById('ordersList').innerHTML = (data.orders || []).map(function(o) {
-                return '<div class="card"><strong>' + o.province + ' - ' + o.customer_name + '</strong><div>' + o.details + '</div><div>الحالة: ' + o.status + '</div></div>';
-            }).join('');
-        });
+    function loadServiceOrders() { fetch('/api/init').then(function(r) { return r.json(); }).then(function(d) { allOrders = d.orders || []; renderOrders(); }); }
+    function renderOrders() {
+        var f = document.getElementById('filterOrderCategory').value;
+        var list = allOrders.filter(function(o) { return !f || o.provider_category === f; });
+        document.getElementById('ordersList').innerHTML = list.map(function(o) {
+            return '<div class="card"><strong>' + o.province + ' • ' + (o.provider_category || '') + ' - ' + o.customer_name + '</strong><div>' + o.details + '</div>' + (o.truck_type ? '<div style="font-size:12px;">شاحنة: ' + o.truck_type + ' | وزن: ' + o.approx_weight + ' | تحميل: ' + o.pickup_point + '</div>' : '') + '<div>الحالة: ' + o.status + '</div></div>';
+        }).join('');
     }
-
     function activateSub() {
-        fetch('/api/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
-            plan_mode: document.getElementById('subPlanMode').value, name: document.getElementById('subNewName').value, phone: document.getElementById('subNewPhone').value,
-            vehicle_category: document.getElementById('subVehicleType').value, vehicles_count: document.getElementById('vehiclesCount').value,
-            shamcash_account: document.getElementById('subShamCashAcc').value, tx_id: document.getElementById('subTxId').value, qr_image: subQrBase64
-        }) }).then(function(r) { return r.json().then(function(d) { return { ok: r.ok, d: d }; }); }).then(function(res) {
-            var b = document.getElementById('subResult'); b.style.display = 'block'; b.style.background = res.ok ? '#dcfce7' : '#fee2e2';
-            b.innerHTML = res.ok ? '✅ ' + res.d.message : '❌ ' + res.d.error;
-            if (res.ok) { localStorage.setItem('abshirou_sub_id', res.d.assigned_id); document.getElementById('drvId').value = res.d.assigned_id; loadTrips(); }
-        });
+        fetch('/api/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ plan_mode: document.getElementById('subPlanMode').value, vehicle_category: document.getElementById('subVehicleType').value, provider_category: document.getElementById('subProviderCategory').value, truck_owner_type: document.getElementById('subTruckOwnerType').value, vehicles_count: document.getElementById('vehiclesCount').value, name: document.getElementById('subNewName').value, phone: document.getElementById('subNewPhone').value, shamcash_account: document.getElementById('subShamCashAcc').value, tx_id: document.getElementById('subTxId').value, qr_image: subQrBase64 }) })
+            .then(function(r) { return r.json().then(function(d) { return { ok: r.ok, d: d }; }); }).then(function(res) { var b = document.getElementById('subResult'); b.style.display = 'block'; b.style.background = res.ok ? '#dcfce7' : '#fee2e2'; b.innerHTML = res.ok ? '✅ ' + res.d.message : '❌ ' + res.d.error; if (res.ok) { localStorage.setItem('abshirou_sub_id', res.d.assigned_id); document.getElementById('drvId').value = res.d.assigned_id; loadTrips(); } });
     }
-
     window.addEventListener('load', function() { loadTrips(); startPassengerLiveAlerts(); setInterval(syncStoredAlertWithAckButton, 10000); });
 </script>
 </body>
