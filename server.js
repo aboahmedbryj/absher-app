@@ -110,6 +110,9 @@ const server = http.createServer(function(req, res) {
         }
         return true;
     });
+            const reqUrl = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
+    const pathname = reqUrl.pathname;
+        
 
     if (removedTripIds.size > 0) {
         db.bookings = db.bookings.filter(function(b) {
