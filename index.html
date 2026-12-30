@@ -24,6 +24,14 @@
             line-height: 1.5;
         }
         header {
+                <div style="display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:6px;">
+        <div style="background:#fff; color:#064e3b; width:42px; height:42px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:1.3rem; box-shadow:0 2px 6px rgba(0,0,0,0.25);">FT</div>
+        <div style="text-align:right;">
+            <div style="font-size:0.95rem; font-weight:800; color:#fde68a;">Faradoramastech</div>
+            <div style="font-size:0.75rem; color:#e2e8f0;">للتجارة والحلول الذكية</div>
+        </div>
+    </div>
+
             background: linear-gradient(135deg, var(--primary-dark), var(--primary));
             color: #fff;
             padding: 16px 14px;
@@ -1083,7 +1091,101 @@ async function publishTrip() {
         available_seats: document.getElementById('tripSeats').value,
         base_price: document.getElementById('tripSeatPrice').value,
         light_parcel_price: document.getElementById('tripParcelPrice').value,
+        light_parcel_price: document.getElementById('tripParcelPrice').value,
+        price_per_kg: 10
+    };
+    const res = await fetch('/api/trips/add', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    const data = await res.json();
+    if (!res.ok) return alert('❌ ' + data.error);
+    alert('✅ ' + data.message);
+    loadDashboard();
+}
+
+async function notifyTripPassengers(tripId) {
+    const res = await fetch('/api/trips/notify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ trip_id: tripId, sub_id: document.getElementById('dashSubId').value, driver_phone: document.getElementById('dashPhone').value })
+    });
+    const data = await res.json();
+    alert(data.message || data.error);
+}
+
+async function deleteTrip(tripId) {
+    if (!confirm('هل أنت متأكد من حذف هذه الرحلة؟')) return;
+    const res = await fetch('/api/trips/delete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ trip_id: tripId, sub_id: document.getElementById('dashSubId').value, driver_phone: document.getElementById('dashPhone').value })
+    });
+    const data = await res.json();
+    alert(data.message || data.error);
+    loadDashboard();
+}
+
+async function acceptOrder(orderId) {
+    const res = await fetch('/api/orders/accept', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ order_id: orderId, sub_id: document.getElementById('dashSubId').value, phone: document.getElementById('dashPhone').value })
+    });
+    const data = await res.json();
+    alert(data.message || data.error);
+    loadDashboard();
+}
+
+function captureAndSendInvoice(event, orderId) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const img = new Image();
+        img.onload = async function() {
+            const canvas = document.createElement('canvas');
+            const maxW = 900;
+            const scale = img.width > maxW ? (maxW / img.width) : 1;
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            const res = await fetch('/api/orders/invoice', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    order_id: orderId,
+                    sub_id: document.getElementById('dashSubId').value,
+                    phone: document.getElementById('dashPhone').value,
+                    invoice_image: canvas.toDataURL('image/jpeg', 0.72)
+                })
+            });
+            const data = await res.json();
+            alert(data.message || data.error);
+            loadDashboard();
+        };
+        img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+}
+
+async function saveAdminSettings() {
+    const payload = {
+        admin_pass: document.getElementById('adminPass').value,
+        account_id: document.getElementById('admShamAccount').value,
+        exchange_rate: document.getElementById('admRate').value,
+        max_moto_base_fee: document.getElementById('admMaxMotoBase').value,
+        max_moto_per_km: document.getElementById('admMaxMotoKm').value,
+        max_car_base_fee: document.getElementById('admMaxCarBase').value,
+        max_car_per_km: document.getElementById('admMaxCarKm').value
+    };
+    const res = await fetch('/api/company/qr', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    const data = await res.json();
+    alert(data.message || data.error);
+    loadInitData();
+}
+
+populateProvinces();
+loadInitData();
 </script>
 </body>
 </html>
+
                 
