@@ -33,18 +33,23 @@ let db = {
     service_orders: [],
     used_transactions: []
 };
+
 if (fs.existsSync(DB_FILE)) {
     try {
         const loaded = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
         if (loaded && typeof loaded === 'object') {
             db = Object.assign(db, loaded);
-            if (!Array.isArray(db.service_orders)) {
-                db.service_orders = [];
-            }
-            if (!Array.isArray(db.trips)) db.trips = [];
-            if (!Array.isArray(db.bookings)) db.bookings = [];
-            if (!Array.isArray(db.used_transactions)) db.used_transactions = [];
-            if (!db.subscribers || typeof db.subscribers !== 'object') db.subscribers = {};
+            db.subscribers = db.subscribers && typeof db.subscribers === 'object' ? db.subscribers : {};
+            db.trips = Array.isArray(db.trips) ? db.trips : [];
+            db.bookings = Array.isArray(db.bookings) ? db.bookings : [];
+            db.service_orders = Array.isArray(db.service_orders) ? db.service_orders : [];
+            db.used_transactions = Array.isArray(db.used_transactions) ? db.used_transactions : [];
+            db.company_shamcash = Object.assign({
+                account_id: '',
+                company_name: 'Faradoramastech للتجارة والحلول الذكية',
+                qr_image: '',
+                exchange_rate: 150
+            }, db.company_shamcash || {});
             if (!db.company_shamcash.exchange_rate) db.company_shamcash.exchange_rate = 150;
         }
     } catch (e) {
@@ -67,6 +72,34 @@ function normalizePhone(phone) {
     return String(phone || '').replace(/\s+/g, '').trim();
 }
 
+const sseClients = {
+    passengers: new Map(),
+    drivers: new Map()
+};
+
+function addSseClient(map, key, res) {
+    if (!key) return;
+    if (!map.has(key)) map.set(key, new Set());
+    map.get(key).add(res);
+}
+
+function removeSseClient(map, key, res) {
+    const set = map.get(key);
+    if (!set) return;
+    set.delete(res);
+    if (set.size === 0) map.delete(key);
+}
+
+function pushSseEvent(map, key, eventName, payload) {
+    const set = map.get(key);
+    if (!set || set.size === 0) return false;
+    const msg = 'event: ' + eventName + '\ndata: ' + JSON.stringify(payload) + '\n\n';
+    set.forEach(function(clientRes) {
+        try { clientRes.write(msg); } catch (e) {}
+    });
+    return true;
+}
+
 function cleanExpiredTrips() {
     const now = Date.now();
     const beforeCount = db.trips.length;
@@ -78,6 +111,7 @@ function cleanExpiredTrips() {
     });
     if (db.trips.length !== beforeCount) saveDB();
 }
+
 function syncToGoogleDrive(payload) {
     if (!GOOGLE_DRIVE_WEBHOOK) return;
     try {
@@ -101,7 +135,6 @@ function syncToGoogleDrive(payload) {
         req.end();
     } catch (e) {}
 }
-
 const server = http.createServer(function(req, res) {
     cleanExpiredTrips();
     const reqUrl = new URL(req.url, 'http://localhost');
@@ -142,6 +175,32 @@ const server = http.createServer(function(req, res) {
             list = list.filter(function(b) { return Number(b.sub_id) === subIdFilter; });
         }
         return sendJson(res, 200, list);
+    }
+
+    if (req.method === 'GET' && pathname === '/api/events') {
+        const phone = normalizePhone(reqUrl.searchParams.get('phone'));
+        const subId = reqUrl.searchParams.get('sub_id') ? String(Number(reqUrl.searchParams.get('sub_id'))) : '';
+
+        res.writeHead(200, {
+            'Content-Type': 'text/event-stream; charset=utf-8',
+            'Cache-Control': 'no-cache, no-transform',
+            'Connection': 'keep-alive'
+        });
+        res.write(': connected\n\n');
+
+        if (phone) addSseClient(sseClients.passengers, phone, res);
+        if (subId) addSseClient(sseClients.drivers, subId, res);
+
+        const keepAlive = setInterval(function() {
+            try { res.write(': ping\n\n'); } catch (e) {}
+        }, 25000);
+
+        req.on('close', function() {
+            clearInterval(keepAlive);
+            if (phone) removeSseClient(sseClients.passengers, phone, res);
+            if (subId) removeSseClient(sseClients.drivers, subId, res);
+        });
+        return;
     }
 
     let body = '';
@@ -228,12 +287,8 @@ const server = http.createServer(function(req, res) {
         }
         if (req.method === 'POST' && pathname === '/api/trips/add') {
             const sub = db.subscribers[parseInt(data.sub_id, 10)];
-            if (!sub || !sub.is_active) {
-                return sendJson(res, 403, { error: 'رقم المعرف غير مشترك.' });
-            }
-            if (!data.departure_time) {
-                return sendJson(res, 400, { error: 'يرجى تحديد تاريخ وساعة انطلاق الرحلة' });
-            }
+            if (!sub || !sub.is_active) return sendJson(res, 403, { error: 'رقم المعرف غير مشترك.' });
+            if (!data.departure_time) return sendJson(res, 400, { error: 'يرجى تحديد تاريخ وساعة انطلاق الرحلة' });
             if (data.qr_image) sub.qr_image = data.qr_image;
             db.trips.push({
                 id: Date.now(),
@@ -263,34 +318,73 @@ const server = http.createServer(function(req, res) {
         if (req.method === 'POST' && pathname === '/api/trips/notify') {
             const tripId = Number(data.trip_id);
             const subId = Number(data.sub_id);
-            const trip = db.trips.find(function(t) {
-                return Number(t.id) === tripId && Number(t.sub_id) === subId;
-            });
-            if (!trip) return sendJson(res, 403, { error: 'لا تملك صلاحية تعديل هذه الرحلة' });
+            const trip = db.trips.find(function(t) { return Number(t.id) === tripId && Number(t.sub_id) === subId; });
+            if (!trip) return sendJson(res, 403, { error: 'الرحلة غير موجودة أو لا تملك صلاحية تعديلها' });
 
+            const alertId = 'ALERT_' + Date.now();
+            const nowIso = new Date().toISOString();
             trip.status_alert = '🚨 الكابتن جاهز الآن وبدأ التحرك!';
+
             let notifiedCount = 0;
+            let liveDeliveredCount = 0;
+
             db.bookings.forEach(function(b) {
                 if (Number(b.trip_id) === tripId) {
-                    b.trip_alert = '🚨 مرحباً ' + (b.customer_name || 'راكبنا') + '، كابتن رحلتك (' + trip.origin + ' ⬅️ ' + trip.destination + ') جاهز للانطلاق!';
-                    b.trip_alert_at = new Date().toISOString();
+                    const msg = '🚨 مرحباً ' + (b.customer_name || 'راكبنا الكريم') +
+                        '، كابتن رحلتك (' + trip.origin + ' ⬅️ ' + trip.destination + ') جاهز الآن للانطلاق!';
+                    b.trip_alert = msg;
+                    b.trip_alert_id = alertId;
+                    b.trip_alert_at = nowIso;
+                    b.alert_ack = false;
+                    b.alert_ack_at = '';
                     notifiedCount++;
+
+                    const pushed = pushSseEvent(sseClients.passengers, normalizePhone(b.customer_phone), 'trip_alert', {
+                        booking_id: b.booking_id,
+                        trip_id: tripId,
+                        alert_id: alertId,
+                        message: msg,
+                        sent_at: nowIso
+                    });
+                    if (pushed) liveDeliveredCount++;
                 }
             });
+
             saveDB();
             return sendJson(res, 200, {
-                message: 'تم إرسال تنبيه الانطلاق لركاب هذه الرحلة (' + notifiedCount + ' راكب).',
-                notified_count: notifiedCount
+                message: 'تم إرسال تنبيه الانطلاق لركاب هذه الرحلة (' + notifiedCount + ' راكب، وصول فوري: ' + liveDeliveredCount + ').',
+                notified_count: notifiedCount,
+                live_delivered_count: liveDeliveredCount
             });
+        }
+
+        if (req.method === 'POST' && pathname === '/api/bookings/ack') {
+            const bookingId = Number(data.booking_id);
+            const phone = normalizePhone(data.customer_phone);
+            const booking = db.bookings.find(function(b) {
+                return Number(b.booking_id) === bookingId && normalizePhone(b.customer_phone) === phone;
+            });
+            if (!booking) return sendJson(res, 404, { error: 'الحجز غير موجود أو رقم الهاتف غير مطابق' });
+
+            booking.alert_ack = true;
+            booking.alert_ack_at = new Date().toISOString();
+            saveDB();
+
+            pushSseEvent(sseClients.drivers, String(booking.sub_id), 'passenger_ack', {
+                booking_id: booking.booking_id,
+                trip_id: booking.trip_id,
+                customer_name: booking.customer_name,
+                customer_phone: booking.customer_phone,
+                ack_at: booking.alert_ack_at
+            });
+            return sendJson(res, 200, { message: '✅ تم تأكيد استلامك للتنبيه وإبلاغ الكابتن!' });
         }
 
         if (req.method === 'POST' && pathname === '/api/trips/delete') {
             const tripId = Number(data.trip_id);
             const subId = Number(data.sub_id);
             const beforeLen = db.trips.length;
-            db.trips = db.trips.filter(function(t) {
-                return !(Number(t.id) === tripId && Number(t.sub_id) === subId);
-            });
+            db.trips = db.trips.filter(function(t) { return !(Number(t.id) === tripId && Number(t.sub_id) === subId); });
             if (db.trips.length === beforeLen) return sendJson(res, 403, { error: 'تعذر حذف الرحلة' });
             saveDB();
             return sendJson(res, 200, { message: 'تم حذف الرحلة بنجاح!' });
@@ -310,9 +404,7 @@ const server = http.createServer(function(req, res) {
         if (req.method === 'POST' && pathname === '/api/trips/book') {
             const trip = db.trips.find(function(t) { return Number(t.id) === Number(data.trip_id); });
             if (!trip) return sendJson(res, 400, { error: 'الرحلة غير موجودة' });
-            if (data.booking_type === 'seat' && trip.available_seats <= 0) {
-                return sendJson(res, 400, { error: 'اكتملت المقاعد' });
-            }
+            if (data.booking_type === 'seat' && trip.available_seats <= 0) return sendJson(res, 400, { error: 'اكتملت المقاعد' });
             const customerPhone = normalizePhone(data.customer_phone);
             if (!customerPhone) return sendJson(res, 400, { error: 'يرجى إدخال رقم هاتف الراكب' });
 
@@ -321,26 +413,16 @@ const server = http.createServer(function(req, res) {
             if (isPaidShamCash) {
                 cleanRef = String(data.tx_reference || '').trim().toUpperCase();
                 if (!cleanRef) return sendJson(res, 400, { error: 'يرجى إدخال رقم إشعار شام كاش' });
-                if (db.used_transactions.includes(cleanRef)) {
-                    return sendJson(res, 400, { error: 'رقم الإشعار مستخدم مسبقاً!' });
-                }
+                if (db.used_transactions.includes(cleanRef)) return sendJson(res, 400, { error: 'رقم الإشعار مستخدم مسبقاً!' });
                 db.used_transactions.push(cleanRef);
             }
 
             let finalPrice = trip.base_price;
             let bookingLabel = 'مقعد راكب';
-            if (data.booking_type === 'light_parcel') {
-                finalPrice = trip.light_parcel_price;
-                bookingLabel = 'أمانة خفيفة';
-            } else if (data.booking_type === 'heavy_parcel') {
-                const kg = parseFloat(data.weight_kg) || 1;
-                finalPrice = trip.price_per_kg * kg;
-                bookingLabel = 'شحن (' + kg + ' كغ)';
-            }
+            if (data.booking_type === 'light_parcel') { finalPrice = trip.light_parcel_price; bookingLabel = 'أمانة خفيفة'; }
+            else if (data.booking_type === 'heavy_parcel') { const kg = parseFloat(data.weight_kg) || 1; finalPrice = trip.price_per_kg * kg; bookingLabel = 'شحن (' + kg + ' كغ)'; }
             const promoKey = String(data.promo_code || '').trim().toUpperCase();
-            if (promoKey && promoCodes[promoKey]) {
-                finalPrice = Math.round(finalPrice * (1 - promoCodes[promoKey]));
-            }
+            if (promoKey && promoCodes[promoKey]) finalPrice = Math.round(finalPrice * (1 - promoCodes[promoKey]));
             if (data.booking_type === 'seat') trip.available_seats--;
 
             const bookingRecord = {
@@ -355,52 +437,22 @@ const server = http.createServer(function(req, res) {
                 amount: finalPrice,
                 is_paid: isPaidShamCash,
                 payment_status: isPaidShamCash ? '✅ مدفوع شام كاش (' + cleanRef + ')' : '💵 كاش عند الركوب',
-                trip_alert: ''
+                trip_alert: '',
+                alert_ack: false
             };
             db.bookings.push(bookingRecord);
             saveDB();
-            syncToGoogleDrive({
-                action: 'حجز_جديد',
-                driver: trip.driver_name,
-                customer_name: bookingRecord.customer_name,
-                customer_phone: customerPhone,
-                type: bookingLabel,
-                amount: finalPrice,
-                tx_reference: cleanRef || 'كاش'
-            });
-            return sendJson(res, 200, {
-                status: 'تم تأكيد الحجز بنجاح',
-                booking_id: bookingRecord.booking_id,
-                driver_name: trip.driver_name,
-                driver_phone: trip.driver_phone,
-                payment_info: isPaidShamCash ? 'شام كاش (' + cleanRef + ')' : 'كاش للسائق',
-                final_price: finalPrice
-            });
+            syncToGoogleDrive({ action: 'حجز_جديد', driver: trip.driver_name, customer_name: bookingRecord.customer_name, customer_phone: customerPhone, type: bookingLabel, amount: finalPrice, tx_reference: cleanRef || 'كاش' });
+            return sendJson(res, 200, { status: 'تم تأكيد الحجز بنجاح', booking_id: bookingRecord.booking_id, driver_name: trip.driver_name, driver_phone: trip.driver_phone, payment_info: isPaidShamCash ? 'شام كاش (' + cleanRef + ')' : 'كاش للسائق', final_price: finalPrice });
         }
 
         if (req.method === 'POST' && pathname === '/api/orders/add') {
             const customerName = String(data.customer_name || '').trim();
             const customerPhone = normalizePhone(data.customer_phone);
             const details = String(data.details || '').trim();
-            if (!customerName || !customerPhone || !details) {
-                return sendJson(res, 400, { error: 'يرجى إدخال الاسم ورقم الهاتف والتفاصيل' });
-            }
+            if (!customerName || !customerPhone || !details) return sendJson(res, 400, { error: 'يرجى إدخال الاسم ورقم الهاتف والتفاصيل' });
             if (!Array.isArray(db.service_orders)) db.service_orders = [];
-            db.service_orders.unshift({
-                id: Date.now(),
-                sector: data.sector || 'home_services',
-                category: data.category || 'طلب عام',
-                province: data.province || 'دمشق',
-                area: data.area || '',
-                customer_name: customerName,
-                customer_phone: customerPhone,
-                details: details,
-                prescription_image: data.prescription_image || '',
-                location_url: data.location_url || '',
-                status: 'pending',
-                provider_name: '',
-                provider_phone: ''
-            });
+            db.service_orders.unshift({ id: Date.now(), sector: data.sector || 'home_services', category: data.category || 'طلب عام', province: data.province || 'دمشق', area: data.area || '', customer_name: customerName, customer_phone: customerPhone, details: details, prescription_image: data.prescription_image || '', location_url: data.location_url || '', status: 'pending', provider_name: '', provider_phone: '' });
             saveDB();
             return sendJson(res, 201, { message: 'تم إرسال طلبك بنجاح!' });
         }
