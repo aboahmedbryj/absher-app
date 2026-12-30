@@ -17,7 +17,7 @@ const SUB_FEES_SYP = {
     wholesale_car: 450,
     tanker: 500,
     pullman_bus: 600,
-    construction_office: 700.    heavy_equipment: 700,
+    construction_office: 700,    heavy_equipment: 700,
 
 };
 
