@@ -1,4 +1,4 @@
-    <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
@@ -130,29 +130,45 @@
 <div class="container">
     <div class="menu-grid">
         <div class="menu-card active" onclick="switchTab('tab-trips', this)">
-            <span class="icon">🚐</span><span class="title">السفر والأمانات</span><span class="sub">رحلات المحافظات وحجوزاتي</span>
+            <span class="icon">🚐</span><span class="title">السفر والأمانات</span><span class="sub">رحلات المحافظات وأمن الكراج</span>
         </div>
         <div class="menu-card" onclick="switchTab('tab-active-services', this)">
-            <span class="icon">🏪</span><span class="title">دليل الخدمات والمشتركين</span><span class="sub">صهاريج، مكاتب بناء، محلات</span>
+            <span class="icon">🔍</span><span class="title">البحث الذكي والأقرب</span><span class="sub">عمال، مهنيين، مكاتب، محلات</span>
         </div>
         <div class="menu-card" onclick="switchTab('tab-order', this)">
             <span class="icon">🛒</span><span class="title">اطلب خدمة أو شاحنة</span><span class="sub">مقاضي، مواد بناء، توصيل</span>
         </div>
         <div class="menu-card" onclick="switchTab('tab-subscribe', this)">
-            <span class="icon">📝</span><span class="title">اشتراك جديد</span><span class="sub">سائق، محل، مكتب، مندوب</span>
+            <span class="icon">📝</span><span class="title">اشتراك جديد</span><span class="sub">عامل (20)، مهني (50)، كراج (مجاني)</span>
         </div>
         <div class="menu-card" onclick="switchTab('tab-dashboard', this)">
-            <span class="icon">🔐</span><span class="title">لوحة السائق والمزود</span><span class="sub">إدارة الرحلات وتصوير الفاتورة</span>
+            <span class="icon">🔐</span><span class="title">لوحة المشترك والنقاط</span><span class="sub">كودك السري، كشف الركاب، الشهر المجاني</span>
         </div>
         <div class="menu-card" onclick="switchTab('tab-admin', this)">
-            <span class="icon">⚙️</span><span class="title">إدارة المنصة</span><span class="sub">سقوف التسعير والإعدادات</span>
+            <span class="icon">⚙️</span><span class="title">إدارة المنصة</span><span class="sub">تفعيل أمن الكراج والسقوف</span>
         </div>
     </div>
-    <!-- 1. قسم السفر والأمانات -->
+    <!-- 1. قسم السفر والأمانات وبوابة أمن الكراج -->
     <div id="tab-trips" class="section active">
+        <div class="card" style="border: 2px solid #0f172a; background: #f1f5f9;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+                <h3 style="border:none; margin:0; padding:0;">🛡️ بوابة أمن الكراج (اشتراك مجاني مدى الحياة)</h3>
+                <button class="btn btn-primary" style="width:auto; padding:8px 14px;" onclick="toggleGarageBox()">فتح / إغلاق البوابة 🔍</button>
+            </div>
+            <div id="garageSecurityBox" style="display:none; margin-top:12px; border-top:1px solid #cbd5e1; padding-top:12px;">
+                <p style="font-size:0.82rem; color:#334155; margin-bottom:8px;">خاص بموظفي أمن الكراجات: ابحث برقم لوحة السيارة لعرض كشف الركاب الرسمي واعتماده إلكترونياً.</p>
+                <div class="grid-2">
+                    <input type="number" id="garageOfficerId" placeholder="رقم معرف أمن الكراج (ID)">
+                    <input type="text" id="garageSearchPlate" placeholder="أدخل رقم لوحة السيارة (مثال: 123456)">
+                </div>
+                <button class="btn btn-primary" onclick="searchGarageManifest()">📋 جلب كشف ركاب السيارة</button>
+                <div id="garageManifestResult" style="margin-top:10px;"></div>
+            </div>
+        </div>
+
         <div class="card">
             <h2>🔍 البحث الذكي عن باص أو رحلة (بالقرية والمدينة والأقرب GPS)</h2>
-            <button class="btn btn-map" style="width:100%; margin-bottom:10px;" onclick="detectUserLocationForSort()">📍 فعّل GPS ليظهر لك أقرب باص ونقطة انطلاق إليك</button>
+            <button class="btn btn-map" style="width:100%; margin-bottom:10px;" onclick="detectUserLocationForSort()">📍 فعّل GPS ليظهر لك أقرب باص ونقطة انطلاق إليك (يدعم VPN)</button>
             <div class="grid-2">
                 <div>
                     <label>من محافظة (إلزامي):</label>
@@ -165,12 +181,12 @@
             </div>
             <div class="grid-2">
                 <div>
-                    <label>من قرية / مدينة / حي (إلزامي للفرز الأدق):</label>
+                    <label>من قرية / مدينة / حي:</label>
                     <input type="text" id="filterOriginArea" oninput="renderTrips()" placeholder="مثال: دمشق / العباسيين أو الصور">
                 </div>
                 <div>
-                    <label>إلى قرية / مدينة / حي (إلزامي للفرز الأدق):</label>
-                    <input type="text" id="filterDestArea" oninput="renderTrips()" placeholder= مثال: الصور / غريبة الغربية">
+                    <label>إلى قرية / مدينة / حي:</label>
+                    <input type="text" id="filterDestArea" oninput="renderTrips()" placeholder="مثال: الصور / غريبة الغربية">
                 </div>
             </div>
             <div id="tripsList"></div>
@@ -178,14 +194,13 @@
 
         <div class="card">
             <h2>🙋‍♂️ لم تجد باصاً مناسباً؟ أرسل طلب حجز مقعد للباصات الأقرب</h2>
-            <p style="font-size:0.82rem; color:var(--muted); margin-bottom:8px;">يصل طلبك فوراً لسائقي البولمان وباصات الـ 11 راكب الأقرب إلى منطقتك.</p>
             <div class="grid-2">
                 <div><label>من محافظة:</label><select id="reqTripOrigin"></select></div>
                 <div><label>إلى محافظة:</label><select id="reqTripDest"></select></div>
             </div>
             <div class="grid-2">
                 <input type="text" id="reqOriginArea" placeholder="نقطة انطلاقك الدقيقة (القرية/المدينة) *">
-                <input type="text" id="reqDestArea" placeholder="نقطة وصولك الدقيقة (مثل: الصور - الحريجي) *">
+                <input type="text" id="reqDestArea" placeholder="نقطة وصولك الدقيقة *">
             </div>
             <div class="grid-2">
                 <select id="reqBusType">
@@ -196,17 +211,17 @@
                 <input type="number" id="reqSeatsCount" min="1" value="1" placeholder="عدد المقاعد المطلوبة *">
             </div>
             <div class="grid-2">
-                <input type="text" id="reqPassName" placeholder="اسم الراكب الكامل *">
+                <input type="text" id="reqPassName" placeholder="اسم الراكب الثلاثي الكامل *">
                 <input type="tel" id="reqPassPhone" placeholder="رقم هاتفك للتواصل *">
             </div>
-            <button type="button" class="btn btn-map" style="width:100%; margin-bottom:8px;" onclick="getGPS('reqLat', 'reqLng', 'reqGpsStatus')">📍 تثبيت موقعي الحالي (GPS) ليصل للسائق</button>
+            <button type="button" class="btn btn-map" style="width:100%; margin-bottom:8px;" onclick="getGPS('reqLat', 'reqLng', 'reqGpsStatus')">📍 تثبيت موقعي الحالي (GPS)</button>
             <div id="reqGpsStatus" style="font-size:0.8rem; color:var(--primary); margin-bottom:6px;"></div>
             <input type="hidden" id="reqLat"><input type="hidden" id="reqLng">
             <button class="btn btn-primary" onclick="submitPassengerTripRequest()">📢 إرسال طلب الحجز للسائقين الأقرب</button>
         </div>
 
         <div class="card">
-            <h2>🎫 حجوزاتي الخاصة (سرية تامة للراكب)</h2>
+            <h2>🎫 حجوزاتي الخاصة وحالة الدفع (شام كاش / كاش)</h2>
             <div class="grid-2">
                 <input type="tel" id="myPassengerPhone" placeholder="أدخل رقم هاتفك لعرض حجوزاتك">
                 <button class="btn btn-primary" onclick="loadMyBookings()">عرض حجزي وتفعيل الجرس 🔔</button>
@@ -215,56 +230,60 @@
         </div>
     </div>
 
-    <!-- 2. قسم دليل الخدمات والمشتركين الفعّالين -->
+    <!-- 2. قسم البحث الذكي عن الأقرب (عمال، مهنيين، مكاتب، محلات) -->
     <div id="tab-active-services" class="section">
         <div class="card">
-            <h2>🏪 المشتركون الفعّالون والخدمات المتاحة حالياً</h2>
-            <button class="btn btn-map" style="width:100%; margin-bottom:10px;" onclick="detectUserLocationForSort()">📍 تفعيل GPS لترتيب الخدمات والمكاتب من الأقرب إليّ</button>
+            <h2>🔍 الرادار الذكي والبحث المنسدل (يرتب الأقرب مسافةً بعدالة)</h2>
+            <button class="btn btn-map" style="width:100%; margin-bottom:10px;" onclick="detectUserLocationForSort()">📍 تفعيل GPS لترتيب الأقرب إليك بالكيلومتر (حتى في القرى ومع VPN)</button>
+            <label>🔎 بحث ذكي سريع (اكتب أي مهنة أو خدمة: دهان، نجار، تنظيف، محامي، مهندس، إسمنت...):</label>
+            <input type="text" id="serviceSmartSearch" oninput="renderActiveProviders()" placeholder="اكتب ما تبحث عنه هنا...">
             <div class="grid-2">
                 <div><label>المحافظة:</label><select id="serviceFilterProv" onchange="renderActiveProviders()"></select></div>
-                <div>
-                    <label>نوع الخدمة / الفئة:</label>
-                    <select id="serviceFilterCat" onchange="renderActiveProviders()">
-                        <option value="all">جميع الخدمات والمشتركين</option>
-                        <option value="tanker">🚛 صهريج مياه / مازوت</option>
-                        <option value="gas_cylinder">🔥 غاز منزلي</option>
-                        <option value="gas_station">⛽ محطة محروقات</option>
-                        <option value="construction_office">🏗️ مكاتب مواد بناء وورش (أسعار مباشرة)</option>
-                        <option value="wholesale_car">🚚 سيارات توزيع جملة للمحلات</option>
-                        <option value="moto">🛵 مندوب توصيل (موتور)</option>
-                        <option value="private_car">🚗 مندوب توصيل / تكسي (سيارة)</option>
-                        <option value="supermarket">🛒 سوبرماركت</option>
-                        <option value="restaurant">🍽️ مطاعم ووجبات سريعة</option>
-                        <option value="cafe">☕ مقاهي وكافيهات</option>
-                        <option value="sweets">🍰 محلات حلويات</option>
-                        <option value="pharmacy">💊 صيدليات</option>
-                        <option value="veg_shop">🥬 خضار وفواكه</option>
-                        <option value="bakery">🥖 أفران ومخابز</option>
-                        <option value="butcher">🥩 ملاحم</option>
-                        <option value="clothing">👕 ألبسة وأحذية</option>
-                        <option value="electronics">📱 إلكترونيات وصيانة جوالات</option>
-                        <option value="stationery">📚 مكتبات وقرطاسية</option>
-                        <option value="car_wash">🧼 مغاسل سيارات</option>
-                        <option value="medical_clinic">🏥 عيادات ومراكز طبية</option>
-                        <option value="home_maintenance">🔧 صيانة منزلية</option>
-                        <option value="workshop">🏭 ورشات</option>
-                        <option value="other_service">📦 خدمات أخرى</option><option value="heavy_equipment">🚜 معدات ثقيلة (تركس، رافعة، باكر، نقار، حفارة آبار)</option>
-                        <option value="heavy_equipment">🚜 معدات ثقيلة (تركس، رافعة، باكر، نقار، حفارة آبار)</option>
-
-                    </select>
-                </div>
+                <div><label>المنطقة / الحي / القرية:</label><input type="text" id="serviceFilterArea" oninput="renderActiveProviders()" placeholder="مثال: المزة، جرمانا، الصور..."></div>
             </div>
-            <div id="activeProvidersList"></div>
+            <label>القسم / المهنة المطلوبة:</label>
+            <select id="serviceFilterCat" onchange="renderActiveProviders()">
+                <option value="all">جميع الأقسام والمهن (الأقرب أولاً)</option>
+                <option value="worker">👷 عمال وورشات (دهان، نجارة، تنظيف، كهرباء...)</option>
+                <option value="professional">🎓 مهنيون واستشارات (مهندس، محامي، محاسب...)</option>
+                <option value="construction_office">🏗️ مكاتب مواد بناء وورش (أسعار مباشرة)</option>
+                <option value="heavy_equipment">🚜 معدات ثقيلة (تركس، رافعة، باكر، نقار، حفارة آبار)</option>
+                <option value="tanker">🚛 صهريج مياه / مازوت</option>
+                <option value="gas_cylinder">🔥 غاز منزلي</option>
+                <option value="gas_station">⛽ محطة محروقات</option>
+                <option value="wholesale_car">🚚 سيارات توزيع جملة للمحلات</option>
+                <option value="moto">🛵 مندوب توصيل (موتور)</option>
+                <option value="private_car">🚗 مندوب توصيل / تكسي (سيارة)</option>
+                <option value="supermarket">🛒 سوبرماركت</option>
+                <option value="restaurant">🍽️ مطاعم ووجبات سريعة</option>
+                <option value="cafe">☕ مقاهي وكافيهات</option>
+                <option value="sweets">🍰 محلات حلويات</option>
+                <option value="pharmacy">💊 صيدليات</option>
+                <option value="veg_shop">🥬 خضار وفواكه</option>
+                <option value="bakery">🥖 أفران ومخابز</option>
+                <option value="butcher">🥩 ملاحم</option>
+                <option value="clothing">👕 ألبسة وأحذية</option>
+                <option value="electronics">📱 إلكترونيات وصيانة جوالات</option>
+                <option value="stationery">📚 مكتبات وقرطاسية</option>
+                <option value="car_wash">🧼 مغاسل سيارات</option>
+                <option value="medical_clinic">🏥 عيادات ومراكز طبية</option>
+                <option value="home_maintenance">🔧 صيانة منزلية</option>
+                <option value="workshop">🏭 ورشات</option>
+                <option value="other_service">📦 خدمات أخرى</option>
+            </select>
+            <div id="activeProvidersList" style="margin-top:10px;"></div>
         </div>
     </div>
     <!-- 3. قسم طلب خدمة / شاحنة / مواد بناء -->
     <div id="tab-order" class="section">
         <div class="card">
-            <h2>🛒 إرسال طلب خدمة أو شاحنة أو مواد بناء</h2>
+            <h2>🛒 إرسال طلب خدمة أو ورشة أو مواد بناء</h2>
             <div class="grid-2">
                 <div>
                     <label>نوع الطلب:</label>
                     <select id="orderSector" onchange="toggleOrderFields()">
+                        <option value="worker">👷 عمال وورشات (دهان، نجارة، تنظيف، كهرباء...)</option>
+                        <option value="professional">🎓 مهنيون واستشارات (مهندس، محامي، محاسب...)</option>
                         <option value="home">🏠 خدمات منزلية ومقاضي (غاز، صهريج، مطعم، سوبرماركت...)</option>
                         <option value="delivery">🛵 طلب مندوب توصيل (موتور / سيارة)</option>
                         <option value="construction">🏗️ طلب مواد بناء وشاحنات (بلوك، حديد، إسمنت...)</option>
@@ -272,6 +291,7 @@
                 </div>
                 <div><label>المحافظة:</label><select id="orderProvince"></select></div>
             </div>
+            <input type="text" id="orderArea" placeholder="المنطقة / الحي / القرية (مثال: الصور، المزة، جرمانا)">
             <div id="orderConstructionBox" style="display:none; background:#fffbeb; padding:10px; border-radius:8px; border:1px solid #fde68a; margin-bottom:10px;">
                 <label>اختر مادة البناء أو نوع الحمولة:</label>
                 <select id="orderMaterialType">
@@ -280,7 +300,6 @@
                     <option value="إسمنت">🏗️ إسمنت</option>
                     <option value="رمل وبحص">⛰️ رمل وبحص</option>
                     <option value="معدات ثقيلة (تركس / رافعة / باكر / نقار / حفارة آبار)">🚜 معدات ثقيلة (تركس، رافعة، باكر، نقار، حفارة آبار)</option>
-                    
                     <option value="نقل أثاث / بضاعة عامة">🚛 نقل بضاعة عامة</option>
                     <option value="طلب خاص (مكتوب في التفاصيل)">✍️ مادة أخرى (محددة في الخانة أدناه)</option>
                 </select>
@@ -290,8 +309,8 @@
                 </div>
             </div>
             <div class="grid-2">
-                <input type="text" id="orderCustName" placeholder="اسمك الكامل">
-                <input type="tel" id="orderCustPhone" placeholder="رقم هاتفك للتواصل">
+                <input type="text" id="orderCustName" placeholder="اسمك الكامل *">
+                <input type="tel" id="orderCustPhone" placeholder="رقم هاتفك للتواصل *">
             </div>
             <div style="margin-bottom:10px;">
                 <button type="button" class="btn btn-map" style="width:100%;" onclick="getGPS('orderLat', 'orderLng', 'orderGpsStatus')">📍 تحديد موقعي الحالي تلقائياً (GPS)</button>
@@ -300,10 +319,23 @@
             </div>
             <input type="text" id="orderPickup" placeholder="وصف العنوان أو نقطة الاستلام / التوصيل">
             <textarea id="orderDetails" rows="3" placeholder="اكتب تفاصيل طلبك بالكامل هنا..."></textarea>
+            <div class="grid-2">
+                <div>
+                    <label>طريقة الدفع:</label>
+                    <select id="orderPayMethod" onchange="toggleOrderTx()">
+                        <option value="cash">💵 كاش عند الاستلام / التنفيذ</option>
+                        <option value="shamcash">💳 تحويل شام كاش مسبق</option>
+                    </select>
+                </div>
+                <div id="orderTxBox" style="display:none;">
+                    <label>كود / رقم حوالة شام كاش:</label>
+                    <input type="text" id="orderTxRef" placeholder="أدخل كود عملية التحويل">
+                </div>
+            </div>
             <button class="btn btn-primary" onclick="submitOrder()">🚀 إرسال الطلب الآن</button>
         </div>
         <div class="card">
-            <h3>📋 متابعة طلباتي والفواتير المصورة</h3>
+            <h3>📋 متابعة طلباتي والفواتير المصورة وحالة الدفع</h3>
             <div class="grid-2">
                 <input type="tel" id="trackOrderPhone" placeholder="أدخل رقم هاتفك لعرض طلباتك والفواتير">
                 <button class="btn btn-outline" onclick="renderMyOrders()">عرض طلباتي والفواتير 📷</button>
@@ -311,14 +343,13 @@
             <div id="myOrdersList"></div>
         </div>
     </div>
-
     <!-- 4. قسم الاشتراك الجديد -->
     <div id="tab-subscribe" class="section">
         <div class="card">
-            <h2>📝 اشتراك جديد (سائق / محل / مكتب / مندوب)</h2>
+            <h2>📝 اشتراك جديد (عامل / مهني / سائق / محل / أمن كراج)</h2>
             <p id="promoCountBadge" class="badge badge-amber" style="margin-bottom:10px;"></p>
             <div class="grid-2">
-                <div><label>الاسم الكامل أو اسم المحل / المكتب:</label><input type="text" id="subName" placeholder="مثال: مكتب النور لمواد البناء"></div>
+                <div><label>الاسم الكامل أو اسم الورشة / المكتب:</label><input type="text" id="subName" placeholder="مثال: أحمد العلي / مكتب النور"></div>
                 <div><label>رقم الهاتف (واتساب واتصال):</label><input type="tel" id="subPhone" placeholder="09xxxxxxxx"></div>
             </div>
             <div class="grid-2">
@@ -326,16 +357,22 @@
                 <div><label>المحافظة:</label><select id="subProvince"></select></div>
             </div>
             <div class="grid-2">
+                <div><label>المنطقة / الحي / القرية:</label><input type="text" id="subArea" placeholder="مثال: الصور، المزة، جرمانا"></div>
+                <div><label>كود الدعوة (اختياري - إن دعاك صديق):</label><input type="text" id="subInvitedBy" placeholder="مثال: INV-12345"></div>
+            </div>
+            <div class="grid-2">
                 <div>
                     <label>الفئة الرئيسية للاشتراك:</label>
                     <select id="subCategory" onchange="updateSubUI()">
+                        <option value="worker">👷 عمال وورشات (دهان، نجارة، تنظيف، كهرباء...) - 20 ليرة/شهر</option>
+                        <option value="professional">🎓 مهنيون (مهندس، محامي، محاسب...) - 50 ليرة/شهر</option>
+                        <option value="garage_security">🛡️ أمن الكراج / موظف كراج (اشتراك مجاني مدى الحياة)</option>
                         <option value="home">🏠 خدمة منزلية عامة (100 ليرة/شهر)</option>
                         <option value="moto">🛵 مندوب توصيل - موتور (150 ليرة/شهر)</option>
                         <option value="home_maintenance">🔧 صيانة منزلية (180 ليرة/شهر)</option>
                         <option value="private_car">🚗 سيارة خاصة / تكسي / سفر (250 ليرة/شهر)</option>
                         <option value="bus_11">🚐 باص 11 راكب - سفر بين المحافظات (400 ليرة/شهر)</option>
-<option value="pullman_bus">🚌 باص بولمان كبير - سفر بين المحافظات (600 ليرة/شهر)</option>
-                        
+                        <option value="pullman_bus">🚌 باص بولمان كبير - سفر بين المحافظات (600 ليرة/شهر)</option>
                         <option value="provider">🏪 محل / مطعم / صيدلية / مقهى... (200 - 350 ليرة)</option>
                         <option value="workshop">🏭 ورشة صناعية / حرفية (400 ليرة/شهر)</option>
                         <option value="wholesale_car">🚚 سيارة توزيع جملة للمحلات (450 ليرة/شهر)</option>
@@ -343,32 +380,36 @@
                         <option value="trucks">🚛 شاحنة نقل ثقيل (500 فردي / 600 شركة)</option>
                         <option value="construction_office">🏗️ مكتب مواد بناء وورش (700 ليرة/شهر)</option>
                         <option value="heavy_equipment">🚜 معدات ثقيلة (تركس، رافعة، باكر، نقار، حفارة آبار) - 700 ليرة/شهر</option>
-                        
                     </select>
                 </div>
-                <div id="subProviderCatBox" style="display:none;">
-                    <label>تخصص المحل / الخدمة:</label>
-                    <select id="subProviderCat" onchange="updateSubUI()">
-                        <option value="gas_cylinder">🔥 معتمد غاز (240 ليرة)</option>
-                        <option value="gas_station">⛽ محطة محروقات (350 ليرة)</option>
-                        <option value="supermarket">🛒 سوبرماركت (320 ليرة)</option>
-                        <option value="restaurant">🍽️ مطعم (350 ليرة)</option>
-                        <option value="cafe">☕ مقهى (280 ليرة)</option>
-                        <option value="sweets">🍰 محل حلويات (300 ليرة)</option>
-                        <option value="pharmacy">💊 صيدلية (300 ليرة)</option>
-                        <option value="veg_shop">🥬 خضار وفواكه (200 ليرة)</option>
-                        <option value="bakery">🥖 فرن / مخبز (220 ليرة)</option>
-                        <option value="butcher">🥩 ملحمة (280 ليرة)</option>
-                        <option value="clothing">👕 ألبسة وأحذية (280 ليرة)</option>
-                        <option value="electronics">📱 إلكترونيات وصيانة جوالات (320 ليرة)</option>
-                        <option value="stationery">📚 مكتبة وقرطاسية (220 ليرة)</option>
-                        <option value="car_wash">🧼 مغسلة سيارات (250 ليرة)</option>
-                        <option value="medical_clinic">🏥 عيادة طبية (350 ليرة)</option>
-                        <option value="hardware">🔩 خردوات (350 ليرة)</option>
-                        <option value="other_service">📦 خدمة أخرى (250 ليرة)</option>
-                    </select>
+                <div id="subSpecialtyBox">
+                    <label>التخصص الدقيق / المهنة أو رقم لوحة السيارة:</label>
+                    <input type="text" id="subSpecialty" placeholder="مثال: معلم دهان / محامي / أو رقم لوحة الباص">
                 </div>
             </div>
+            <div id="subProviderCatBox" style="display:none;">
+                <label>تخصص المحل / الخدمة:</label>
+                <select id="subProviderCat" onchange="updateSubUI()">
+                    <option value="gas_cylinder">🔥 معتمد غاز (240 ليرة)</option>
+                    <option value="gas_station">⛽ محطة محروقات (350 ليرة)</option>
+                    <option value="supermarket">🛒 سوبرماركت (320 ليرة)</option>
+                    <option value="restaurant">🍽️ مطعم (350 ليرة)</option>
+                    <option value="cafe">☕ مقهى (280 ليرة)</option>
+                    <option value="sweets">🍰 محل حلويات (300 ليرة)</option>
+                    <option value="pharmacy">💊 صيدلية (300 ليرة)</option>
+                    <option value="veg_shop">🥬 خضار وفواكه (200 ليرة)</option>
+                    <option value="bakery">🥖 فرن / مخبز (220 ليرة)</option>
+                    <option value="butcher">🥩 ملحمة (280 ليرة)</option>
+                    <option value="clothing">👕 ألبسة وأحذية (280 ليرة)</option>
+                    <option value="electronics">📱 إلكترونيات وصيانة جوالات (320 ليرة)</option>
+                    <option value="stationery">📚 مكتبة وقرطاسية (220 ليرة)</option>
+                    <option value="car_wash">🧼 مغسلة سيارات (250 ليرة)</option>
+                    <option value="medical_clinic">🏥 عيادة طبية (350 ليرة)</option>
+                    <option value="hardware">🔩 خردوات (350 ليرة)</option>
+                    <option value="other_service">📦 خدمة أخرى (250 ليرة)</option>
+                </select>
+            </div>
+
             <div id="deliveryPricingBox" style="display:none; background:#f0fdf4; padding:10px; border-radius:8px; border:1px solid #bbf7d0; margin-bottom:10px;">
                 <label style="color:#166534;">🛵 تسعيرة التوصيل الخاصة بك (ضمن السقف الأعلى للإدارة):</label>
                 <p id="maxCapHint" style="font-size:0.8rem; color:#15803d; margin-bottom:6px;"></p>
@@ -388,7 +429,7 @@
                 <input type="text" id="matNotes" placeholder="ملاحظات إضافية">
             </div>
             <div style="margin-bottom:10px;">
-                <button type="button" class="btn btn-map" style="width:100%;" onclick="getGPS('subLat', 'subLng', 'subGpsStatus')">📍 تثبيت موقعي على الخريطة (GPS)</button>
+                <button type="button" class="btn btn-map" style="width:100%;" onclick="getGPS('subLat', 'subLng', 'subGpsStatus')">📍 تثبيت موقعي على الخريطة (GPS - يعمل مع VPN)</button>
                 <div id="subGpsStatus" style="font-size:0.8rem; color:var(--primary); margin-top:4px;"></div>
                 <input type="hidden" id="subLat"><input type="hidden" id="subLng">
             </div>
@@ -397,7 +438,7 @@
                 <div>
                     <label>نوع الباقة:</label>
                     <select id="subPlanMode" onchange="updateSubUI()">
-                        <option value="free21">🎁 تجربة مجانية 21 يوماً (0 ليرة)</option>
+                        <option value="free21">🎁 الشهر الأول مجاناً للجميع (0 ليرة)</option>
                         <option value="paid30">💳 اشتراك شهري 30 يوماً (شام كاش)</option>
                     </select>
                 </div>
@@ -411,12 +452,13 @@
             <button class="btn btn-primary" onclick="submitSubscription()">✅ تفعيل الاشتراك الآن</button>
         </div>
     </div>
-    <!-- 5. لوحة السائق والمزود -->
+
+    <!-- 5. لوحة السائق والمزود والنقاط -->
     <div id="tab-dashboard" class="section">
         <div class="card">
-            <h2>🔐 دخول المشترك (سائق / مزود خدمة / مكتب / مندوب)</h2>
+            <h2>🔐 دخول المشترك (عامل / مهني / سائق / مكتب / مندوب)</h2>
             <div class="grid-2">
-                <input type="number" id="dashSubId" placeholder="رقم المعرف السري (ID)">
+                <input type="number" id="dashSubId" placeholder="رقم المعرف السري الخاص (ID)">
                 <input type="tel" id="dashPhone" placeholder="رقم هاتفك المسجل">
             </div>
             <div class="grid-2">
@@ -428,6 +470,9 @@
             </div>
         </div>
         <div id="dashContent" style="display:none;">
+            <!-- بطاقة الهوية السرية ونظام النقاط والشهر المجاني المرن -->
+            <div id="secretAndPointsBox" class="card" style="border: 2px solid #0d9488; background: #f0fdfa;"></div>
+
             <div class="card">
                 <h3>🚐 نشر رحلة سفر / أمانات جديدة</h3>
                 <div class="grid-2">
@@ -446,10 +491,11 @@
                     <input type="number" id="tripSeatPrice" placeholder="أجرة المقعد (ليرة)">
                     <input type="number" id="tripParcelPrice" placeholder="أجرة الأمانة الخفيفة (ليرة)">
                 </div>
+                <input type="text" id="tripVehiclePlate" placeholder="رقم لوحة السيارة (مهم لكشف أمن الكراج)">
                 <button class="btn btn-primary" onclick="publishTrip()">📢 نشر الرحلة الآن</button>
             </div>
             <div class="card">
-                <h3>📋 رحلاتي المنشورة وركابها (سري للكابتن فقط)</h3>
+                <h3>📋 رحلاتي المنشورة وكشف الركاب لأمن الكراج</h3>
                 <div id="driverTripsList"></div>
             </div>
             <div class="card">
@@ -458,7 +504,6 @@
             </div>
         </div>
     </div>
-
     <!-- 6. لوحة الإدارة -->
     <div id="tab-admin" class="section">
         <div class="card">
@@ -468,7 +513,12 @@
                 <input type="text" id="admShamAccount" placeholder="رقم حساب شام كاش للشركة">
                 <input type="number" id="admRate" placeholder="سعر الصرف المعتمد">
             </div>
-            <h3 style="margin-top:8px;">🚦 ضبط السقف الأعلى لتسعيرة مندوبي التوصيل</h3>
+            <h3 style="margin-top:8px;">🛡️ تفعيل حساب أمن الكراج المجاني</h3>
+            <div class="grid-2">
+                <input type="number" id="admVerifyGarageId" placeholder="أدخل رقم معرف (ID) موظف أمن الكراج">
+                <button class="btn btn-wa" onclick="adminVerifyGarage()">✅ تفعيل حساب أمن الكراج</button>
+            </div>
+            <h3 style="margin-top:12px;">🚦 ضبط السقف الأعلى لتسعيرة مندوبي التوصيل</h3>
             <div class="grid-2">
                 <div><label>الحد الأقصى للطلب القريب (موتور):</label><input type="number" id="admMaxMotoBase" value="15"></div>
                 <div><label>الحد الأقصى لكل كم (موتور):</label><input type="number" id="admMaxMotoKm" value="5"></div>
@@ -492,18 +542,19 @@
             <option value="heavy_parcel">⚖️ شحن بالوزن (كغ)</option>
         </select>
         <div id="bookWeightBox" style="display:none;"><input type="number" id="bookWeight" value="5" placeholder="الوزن بالكيلوغرام"></div>
-        <input type="text" id="bookCustName" placeholder="اسم الراكب الكامل">
-        <input type="tel" id="bookCustPhone" placeholder="رقم هاتف الراكب">
+        <input type="text" id="bookCustName" placeholder="اسم الراكب الثلاثي الكامل *">
+        <input type="text" id="bookNationalId" placeholder="الرقم الوطني (مطلوب لكشف أمن الكراج) *">
+        <input type="tel" id="bookCustPhone" placeholder="رقم هاتف الراكب *">
         <button type="button" class="btn btn-map" style="width:100%; margin-bottom:8px;" onclick="getGPS('bookLat', 'bookLng', 'bookGpsStatus')">📍 مشاركة موقعي الحالي (GPS)</button>
         <div id="bookGpsStatus" style="font-size:0.8rem; color:var(--primary); margin-bottom:6px;"></div>
         <input type="hidden" id="bookLat"><input type="hidden" id="bookLng">
         <input type="text" id="bookLocNote" placeholder="وصف مكان التواجد">
         <label>طريقة الدفع:</label>
         <select id="bookPayMethod" onchange="toggleBookTx()">
-            <option value="cash">💵 كاش عند الركوب</option>
+            <option value="cash">💵 كاش عند الركوب / في المكتب</option>
             <option value="shamcash">💳 تحويل شام كاش مسبق</option>
         </select>
-        <div id="bookTxBox" style="display:none;"><input type="text" id="bookTxRef" placeholder="رقم إشعار شام كاش"></div>
+        <div id="bookTxBox" style="display:none;"><input type="text" id="bookTxRef" placeholder="أدخل كود / رقم حوالة شام كاش"></div>
         <input type="text" id="bookPromo" placeholder="كود خصم (اختياري)">
         <div class="grid-2" style="margin-top:8px;">
             <button class="btn btn-primary" onclick="confirmBooking()">✅ تأكيد الحجز</button>
@@ -530,7 +581,6 @@
     <div style="margin-bottom:6px; font-weight:bold; color:#fff;">Faradoramastech للتجارة والحلول الذكية — تطبيق أبشروا © 2026</div>
     <div><a onclick="openTermsModal()">شروط الاستخدام وإخلاء المسؤولية</a> | <span>خدمة تطبيق أبشروا الآن مفعّلة في سوريا، وقريباً إقليمياً وعالمياً 🌍</span></div>
 </footer>
-
 <script>
 const SYRIAN_PROVINCES = [
     'دمشق', 'ريف دمشق', 'حلب', 'حمص', 'حماة', 'اللاذقية', 'طرطوس',
@@ -538,6 +588,9 @@ const SYRIAN_PROVINCES = [
 ];
 
 const CAT_LABELS = {
+    worker: '👷 عمال وورشات',
+    professional: '🎓 مهنيون واستشارات',
+    garage_security: '🛡️ أمن الكراج',
     home: '🏠 خدمة منزلية', moto: '🛵 مندوب موتور', home_maintenance: '🔧 صيانة منزلية',
     private_car: '🚗 سيارة خاصة / تكسي', workshop: '🏭 ورشة', wholesale_car: '🚚 سيارة توزيع جملة',
     tanker: '🚛 صهريج مياه / مازوت', trucks: '🚛 شاحنة نقل ثقيل', construction_office: '🏗️ مكتب مواد بناء وورش',
@@ -546,11 +599,10 @@ const CAT_LABELS = {
     veg_shop: '🥬 خضار وفواكه', bakery: '🥖 فرن ومخبز', butcher: '🥩 ملحمة', clothing: '👕 ألبسة',
     electronics: '📱 إلكترونيات وصيانة جوالات', stationery: '📚 مكتبة وقرطاسية',
     car_wash: '🧼 مغسلة سيارات', medical_clinic: '🏥 عيادة طبية', hardware: '🔩 خردوات', other_service: '📦 خدمة عامة',
-        heavy_equipment: '🚜 معدات ثقيلة (تركس / رافعة / باكر / نقار / حفارة آبار)',
+    heavy_equipment: '🚜 معدات ثقيلة (تركس / رافعة / باكر / نقار / حفارة آبار)',
     bus_11: '🚐 باص 11 راكب',
     pullman_bus: '🚌 باص بولمان كبير'
-    
-    };
+};
 
 let appState = { company: {}, settings: {}, trips: [], orders: [], active_providers: [], remaining_promo: 500 };
 let userCoords = { lat: '', lng: '' };
@@ -563,7 +615,7 @@ function populateProvinces() {
         const el = document.getElementById(id);
         if (el) el.innerHTML = '<option value="all">كل المحافظات السورية (14)</option>' + SYRIAN_PROVINCES.map(p => `<option value="${p}">${p}</option>`).join('');
     });
-    ['orderProvince', 'subProvince', 'tripOrigin', 'tripDest'].forEach(id => {
+    ['orderProvince', 'subProvince', 'tripOrigin', 'tripDest', 'reqTripOrigin', 'reqTripDest'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.innerHTML = SYRIAN_PROVINCES.map(p => `<option value="${p}">${p}</option>`).join('');
     });
@@ -578,6 +630,57 @@ function switchTab(tabId, btn) {
     if (target) target.classList.add('active');
     if (btn) btn.classList.add('active');
     if (tabId === 'tab-active-services') renderActiveProviders();
+}
+
+function toggleGarageBox() {
+    const box = document.getElementById('garageSecurityBox');
+    if (box) box.style.display = box.style.display === 'none' ? 'block' : 'none';
+}
+
+async function searchGarageManifest() {
+    const plate = document.getElementById('garageSearchPlate').value.trim();
+    const officerId = document.getElementById('garageOfficerId').value.trim();
+    if (!plate) return alert('يرجى إدخال رقم لوحة السيارة أولاً');
+
+    const res = await fetch('/api/garage/manifest', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ vehicle_plate: plate })
+    });
+    const data = await res.json();
+    const box = document.getElementById('garageManifestResult');
+    if (!res.ok) {
+        box.innerHTML = `<div class="badge badge-red">${data.error}</div>`;
+        return;
+    }
+
+    const t = data.trip;
+    box.innerHTML = `
+        <div class="item-box" style="background:#fff; border:2px solid #0d9488;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px; margin-bottom:6px;">
+                <strong>🚐 رحلة: ${t.origin} ⬅️ ${t.destination} | اللوحة: ${t.vehicle_plate || plate}</strong>
+                <span class="badge ${t.garage_approved ? 'badge-green' : 'badge-amber'}">${t.garage_approved ? '🛡️ معتمد من أمن الكراج' : '⏳ بانتظار الاعتماد'}</span>
+            </div>
+            <div style="font-size:0.85rem; margin-bottom:6px;">الكابتن: <strong>${t.driver_name}</strong> (${t.driver_phone}) | إجمالي الركاب: <strong>${data.total}</strong></div>
+            <div style="background:#f8fafc; padding:8px; border-radius:8px; border:1px solid #e2e8f0; font-size:0.83rem;">
+                ${data.passengers.length === 0 ? 'لا يوجد ركاب مسجلون بعد' : data.passengers.map(p => `
+                    <div style="padding:4px 0; border-bottom:1px dashed #cbd5e1;">
+                        ${p.num}. <strong>${p.name}</strong> | الوطني: <strong>${p.national_id}</strong> | هاتف: ${p.phone} | ${p.payment_status}
+                    </div>
+                `).join('')}
+            </div>
+            ${officerId ? `<button class="btn btn-wa" style="width:100%; margin-top:8px;" onclick="approveGarageManifest(${t.id}, ${officerId})">🛡️ اعتماد وختم الكشف إلكترونياً</button>` : '<p style="font-size:0.78rem; color:#64748b; margin-top:6px;">* أدخل رقم معرف أمن الكراج في الأعلى لتتمكن من اعتماد الكشف.</p>'}
+        </div>
+    `;
+}
+
+async function approveGarageManifest(tripId, officerId) {
+    const res = await fetch('/api/garage/approve', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ trip_id: tripId, sub_id: officerId })
+    });
+    const data = await res.json();
+    alert(data.message || data.error);
+    if (res.ok) searchGarageManifest();
 }
 
 function closeModal(id) { const el = document.getElementById(id); if (el) el.style.display = 'none'; }
@@ -605,7 +708,7 @@ function detectUserLocationForSort() {
         userCoords.lat = pos.coords.latitude.toFixed(6);
         userCoords.lng = pos.coords.longitude.toFixed(6);
         loadInitData();
-        alert('✅ تم تحديد موقعك وترتيب الخدمات والمكاتب من الأقرب إليك!');
+        alert('✅ تم تحديد موقعك وترتيب الأقرب إليك بالكيلومتر (يدعم VPN والقرى)!');
     }, () => alert('يرجى تفعيل خدمة الموقع (GPS) في الهاتف أولاً.'));
 }
 
@@ -617,7 +720,7 @@ async function loadInitData() {
         if (!res.ok) return;
         appState = await res.json();
         const badge = document.getElementById('promoCountBadge');
-        if (badge) badge.textContent = `🎉 المتبقي من عرض خصم 15% لأول 500 مشترك: ${appState.remaining_promo} مقعد`;
+        if (badge) badge.textContent = `🎉 الشهر الأول مجاناً للجميع + خصم 15% لأول 500 مشترك (المتبقي: ${appState.remaining_promo})`;
         updateSubUI();
         renderTrips();
         renderActiveProviders();
@@ -667,9 +770,10 @@ function renderTrips() {
                 <strong>🚐 ${t.origin} (${t.origin_detail || ''}) ⬅️ ${t.destination} (${t.destination_detail || ''})</strong>
                 <span class="badge badge-blue">${t.vehicle_type} | ⭐ ${t.rating}</span>
             </div>
+            ${t.garage_approved ? '<div class="badge badge-green" style="margin-bottom:4px;">🛡️ كشف الرحلة معتمد من أمن الكراج</div>' : ''}
             ${t.exactDestMatch ? `<div class="badge badge-green" style="margin-bottom:4px;">🎯 يصل مباشرة إلى: ${destArea}</div>` : (destArea ? `<div class="badge badge-amber" style="margin-bottom:4px;">📍 أقرب خط متاح باتجاه (${destArea})</div>` : '')}
             <div style="font-size:0.85rem; color:#475569;">
-                <div>👤 الكابتن: <strong>${t.driver_name}</strong> ${t.distFromUser !== null ? `| 📏 <strong>يبعد عنك ${t.distFromUser} كم</strong>` : ''}</div>
+                <div>👤 الكابتن: <strong>${t.driver_name}</strong> ${t.vehicle_plate ? `| لوحة: <strong>${t.vehicle_plate}</strong>` : ''} ${t.distFromUser !== null ? `| 📏 <strong>يبعد عنك ${t.distFromUser} كم</strong>` : ''}</div>
                 <div>🕒 الانطلاق: <strong>${String(t.departure_time).replace('T', ' ')}</strong></div>
                 <div>💺 المقاعد: <strong>${t.available_seats}</strong> | أجرة المقعد: <strong>${t.base_price} ليرة</strong></div>
             </div>
@@ -710,24 +814,29 @@ async function submitPassengerTripRequest() {
     loadInitData();
 }
 
-
 function openBookModal(tripId) { document.getElementById('bookTripId').value = tripId; document.getElementById('bookModal').style.display = 'flex'; }
 function toggleBookWeight() { document.getElementById('bookWeightBox').style.display = document.getElementById('bookType').value === 'heavy_parcel' ? 'block' : 'none'; }
 function toggleBookTx() { document.getElementById('bookTxBox').style.display = document.getElementById('bookPayMethod').value === 'shamcash' ? 'block' : 'none'; }
 
 async function confirmBooking() {
     const payload = {
-        trip_id: document.getElementById('bookTripId').value, booking_type: document.getElementById('bookType').value,
-        weight_kg: document.getElementById('bookWeight').value, customer_name: document.getElementById('bookCustName').value,
-        customer_phone: document.getElementById('bookCustPhone').value, lat: document.getElementById('bookLat').value,
-        lng: document.getElementById('bookLng').value, location_note: document.getElementById('bookLocNote').value,
-        pay_method: document.getElementById('bookPayMethod').value, tx_reference: document.getElementById('bookTxRef').value,
+        trip_id: document.getElementById('bookTripId').value,
+        booking_type: document.getElementById('bookType').value,
+        weight_kg: document.getElementById('bookWeight').value,
+        customer_name: document.getElementById('bookCustName').value,
+        national_id: document.getElementById('bookNationalId').value,
+        customer_phone: document.getElementById('bookCustPhone').value,
+        lat: document.getElementById('bookLat').value,
+        lng: document.getElementById('bookLng').value,
+        location_note: document.getElementById('bookLocNote').value,
+        pay_method: document.getElementById('bookPayMethod').value,
+        tx_reference: document.getElementById('bookTxRef').value,
         promo_code: document.getElementById('bookPromo').value
     };
     const res = await fetch('/api/trips/book', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
     const data = await res.json();
     if (!res.ok) return alert('❌ ' + (data.error || 'خطأ في الحجز'));
-    alert(`✅ ${data.status}\nالكابتن: ${data.driver_name} (${data.driver_phone})\nالمبلغ: ${data.final_price} ليرة`);
+    alert(`✅ ${data.status}\nالكابتن: ${data.driver_name} (${data.driver_phone})\nالمبلغ: ${data.final_price} ليرة\nحالة الدفع: ${data.payment_info}`);
     document.getElementById('myPassengerPhone').value = payload.customer_phone;
     closeModal('bookModal'); loadInitData(); loadMyBookings();
 }
@@ -763,6 +872,7 @@ async function acknowledgeAlarm() {
     await fetch('/api/bookings/ack', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ booking_id: currentAlarmBooking.booking_id, customer_phone: currentAlarmBooking.customer_phone }) });
     currentAlarmBooking = null; loadMyBookings();
 }
+
 async function loadMyBookings() {
     const phone = document.getElementById('myPassengerPhone').value.trim();
     if (!phone) return alert('يرجى إدخال رقم هاتفك');
@@ -777,8 +887,8 @@ async function loadMyBookings() {
             return `<div class="item-box" style="margin-top:8px; border-right:4px solid var(--primary);">
                 <strong>🎫 حجز #${b.booking_id} (${b.origin} ⬅️ ${b.destination})</strong>
                 <div style="font-size:0.85rem;">الكابتن: ${b.driver_name} (${b.driver_phone}) | ${b.type} | ${b.amount} ليرة</div>
-                <div style="font-size:0.82rem; color:var(--primary);">${b.payment_status}</div><button class="btn btn-accent" style="padding:5px 10px; font-size:0.8rem; margin-top:6px;" onclick="rateItem('trip', ${b.trip_id})">⭐ قيّم الكابتن</button>
-                
+                <div style="font-size:0.82rem; font-weight:bold; color:${b.is_paid ? '#16a34a' : '#d97706'};">${b.payment_status}</div>
+                <button class="btn btn-accent" style="padding:5px 10px; font-size:0.8rem; margin-top:6px;" onclick="rateItem('trip', ${b.trip_id})">⭐ قيّم الكابتن</button>
                 ${b.trip_alert ? `<div style="color:#dc2626; font-weight:bold; margin-top:4px;">${b.trip_alert}</div>` : ''}
             </div>`;
         }).join('');
@@ -791,19 +901,35 @@ async function loadMyBookings() {
     });
 }
 
+
 function renderActiveProviders() {
     const prov = document.getElementById('serviceFilterProv').value;
+    const area = (document.getElementById('serviceFilterArea')?.value || '').trim();
     const cat = document.getElementById('serviceFilterCat').value;
-    const list = (appState.active_providers || []).filter(p => (prov === 'all' || p.province === prov) && (cat === 'all' || p.vehicle_category === cat || p.provider_category === cat));
+    const smartTxt = (document.getElementById('serviceSmartSearch')?.value || '').trim();
+
+    const list = (appState.active_providers || []).filter(p => {
+        if (prov !== 'all' && p.province !== prov) return false;
+        if (area && !(p.area && p.area.includes(area)) && !(p.address_detail && p.address_detail.includes(area))) return false;
+        if (cat !== 'all' && p.vehicle_category !== cat && p.provider_category !== cat) return false;
+        if (smartTxt) {
+            const inName = p.name && p.name.includes(smartTxt);
+            const inSpec = p.sub_specialty && p.sub_specialty.includes(smartTxt);
+            const inAddr = p.address_detail && p.address_detail.includes(smartTxt);
+            if (!inName && !inSpec && !inAddr) return false;
+        }
+        return true;
+    });
+
     const container = document.getElementById('activeProvidersList');
     if (!container) return;
     if (list.length === 0) {
-        container.innerHTML = '<p style="text-align:center; color:var(--muted); padding:14px;">لا يوجد مشتركون فعّالون ضمن هذا التصنيف حالياً.</p>';
+        container.innerHTML = '<p style="text-align:center; color:var(--muted); padding:14px;">لا يوجد مشتركون فعّالون ضمن هذا البحث حالياً — يمكنك إرسال طلب عام في قسم "اطلب خدمة".</p>';
         return;
     }
     container.innerHTML = list.map(p => {
         const label = p.vehicle_category === 'provider' ? (CAT_LABELS[p.provider_category] || '🏪 مزود خدمة') : (CAT_LABELS[p.vehicle_category] || '👤 مشترك');
-        const mapBtn = (p.lat && p.lng) ? `<a href="https://google.com{p.lat},${p.lng}" target="_blank" class="btn btn-map">📍 الموقع على الخريطة</a>` : '';
+        const mapBtn = (p.lat && p.lng) ? `<a href="https://google.com{p.lat},${p.lng}" target="_blank" class="btn btn-map">📍 الخريطة</a>` : '';
         const waMsg = encodeURIComponent(`مرحباً ${p.name}، أطلب خدمتك عبر تطبيق أبشروا.`);
         const waBtn = `<a href="https://wa.me{p.phone.replace(/^0/, '963')}?text=${waMsg}" target="_blank" class="btn btn-wa">💬 واتساب</a>`;
         let extraHtml = '';
@@ -823,24 +949,29 @@ function renderActiveProviders() {
         }
         return `<div class="item-box">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px;">
-                <strong>${p.name}</strong>
+                <strong>${p.name} ${p.sub_specialty ? `(${p.sub_specialty})` : ''}</strong>
                 <span class="badge ${p.is_online ? 'badge-green' : 'badge-red'}">${p.is_online ? '🟢 متاح الآن' : '🔴 مشغول'}</span>
             </div>
             <div style="font-size:0.84rem; color:#475569; margin-top:4px;">
-                <span class="badge badge-blue">${label}</span> | 📍 ${p.province} ${p.distance_km !== null ? `| 📏 <strong>(يبعد ${p.distance_km} كم)</strong>` : ''} | ⭐ ${p.rating}
+                <span class="badge badge-blue">${label}</span> | 📍 ${p.province} ${p.area ? `- ${p.area}` : ''} ${p.distance_km !== null ? `| 📏 <strong>(يبعد عنك ${p.distance_km} كم)</strong>` : ''} | ⭐ ${p.rating}
                 ${p.address_detail ? `<div>العنوان: ${p.address_detail}</div>` : ''}
             </div>
             ${extraHtml}
             <div style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;">
                 <a href="tel:${p.phone}" class="btn btn-outline" style="padding:7px 12px; font-size:0.82rem;">📞 ${p.phone}</a>
-                ${waBtn} ${mapBtn}<button class="btn btn-accent" style="padding:7px 10px; font-size:0.82rem;" onclick="rateItem('subscriber', ${p.sub_id})">⭐ قيّم</button>
-                
+                ${waBtn} ${mapBtn}
+                <button class="btn btn-accent" style="padding:7px 10px; font-size:0.82rem;" onclick="rateItem('subscriber', ${p.sub_id})">⭐ قيّم</button>
             </div>
         </div>`;
     }).join('');
 }
+
 function toggleOrderFields() {
     document.getElementById('orderConstructionBox').style.display = document.getElementById('orderSector').value === 'construction' ? 'block' : 'none';
+}
+
+function toggleOrderTx() {
+    document.getElementById('orderTxBox').style.display = document.getElementById('orderPayMethod').value === 'shamcash' ? 'block' : 'none';
 }
 
 async function submitOrder() {
@@ -848,11 +979,19 @@ async function submitOrder() {
     let details = document.getElementById('orderDetails').value.trim();
     if (sector === 'construction') details = `[مادة البناء: ${document.getElementById('orderMaterialType').value}] - ` + details;
     const payload = {
-        sector: sector, province: document.getElementById('orderProvince').value,
-        truck_type: document.getElementById('orderTruckType').value, approx_weight: document.getElementById('orderWeight').value,
-        customer_name: document.getElementById('orderCustName').value, customer_phone: document.getElementById('orderCustPhone').value,
-        pickup_point: document.getElementById('orderPickup').value, lat: document.getElementById('orderLat').value,
-        lng: document.getElementById('orderLng').value, details: details
+        sector: sector,
+        province: document.getElementById('orderProvince').value,
+        area: document.getElementById('orderArea').value,
+        truck_type: document.getElementById('orderTruckType').value,
+        approx_weight: document.getElementById('orderWeight').value,
+        customer_name: document.getElementById('orderCustName').value,
+        customer_phone: document.getElementById('orderCustPhone').value,
+        pickup_point: document.getElementById('orderPickup').value,
+        lat: document.getElementById('orderLat').value,
+        lng: document.getElementById('orderLng').value,
+        details: details,
+        pay_method: document.getElementById('orderPayMethod').value,
+        tx_reference: document.getElementById('orderTxRef').value
     };
     const res = await fetch('/api/orders/add', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
     const data = await res.json();
@@ -861,6 +1000,7 @@ async function submitOrder() {
     document.getElementById('trackOrderPhone').value = payload.customer_phone;
     loadInitData(); renderMyOrders();
 }
+
 
 async function renderMyOrders() {
     await loadInitData();
@@ -875,6 +1015,7 @@ async function renderMyOrders() {
                 <span class="badge ${o.status === 'accepted' ? 'badge-green' : 'badge-amber'}">${o.status === 'accepted' ? '✅ قيد التنفيذ' : '⏳ بانتظار مزود'}</span>
             </div>
             <div style="font-size:0.85rem; margin:4px 0;">${o.details}</div>
+            <div style="font-size:0.82rem; font-weight:bold; color:${o.is_paid ? '#16a34a' : '#d97706'};">${o.payment_status || '❌ لم يتم الدفع بعد (كاش)'}</div>
             ${o.provider_name ? `<div style="font-size:0.83rem; color:var(--primary);">المزود: <strong>${o.provider_name}</strong> (${o.provider_phone})</div>` : ''}
             ${o.invoice_image ? `<div style="margin-top:8px; background:#f0fdf4; padding:8px; border-radius:8px; border:1px solid #86efac;"><div style="font-weight:bold; font-size:0.83rem; color:#166534; margin-bottom:4px;">📷 فاتورة الطلب المرفقة:</div><img src="${o.invoice_image}" style="max-width:100%; border-radius:6px; max-height:260px;"></div>` : ''}
         </div>
@@ -882,55 +1023,102 @@ async function renderMyOrders() {
 }
 
 function updateSubUI() {
-    const cat = document.getElementById('subCategory').value, plan = document.getElementById('subPlanMode').value;
+    const cat = document.getElementById('subCategory').value;
+    const plan = document.getElementById('subPlanMode').value;
+    const isGarage = (cat === 'garage_security');
+
     document.getElementById('subProviderCatBox').style.display = cat === 'provider' ? 'block' : 'none';
     document.getElementById('deliveryPricingBox').style.display = (cat === 'moto' || cat === 'private_car') ? 'block' : 'none';
     document.getElementById('constructionPricesBox').style.display = cat === 'construction_office' ? 'block' : 'none';
-    document.getElementById('txIdBox').style.display = plan === 'paid30' ? 'block' : 'none';
-    document.getElementById('companyShamcashInfo').style.display = plan === 'paid30' ? 'block' : 'none';
+    document.getElementById('txIdBox').style.display = (!isGarage && plan === 'paid30') ? 'block' : 'none';
+    document.getElementById('companyShamcashInfo').style.display = (!isGarage && plan === 'paid30') ? 'block' : 'none';
+
     if (appState.settings) {
         const s = appState.settings;
         document.getElementById('maxCapHint').textContent = cat === 'moto'
             ? `السقف الأعلى للموتور: ${s.max_moto_base_fee} ليرة أساسي + ${s.max_moto_per_km} ليرة/كم`
             : `السقف الأعلى للسيارة: ${s.max_car_base_fee} ليرة أساسي + ${s.max_car_per_km} ليرة/كم`;
     }
-    if (appState.company && plan === 'paid30') {
+    if (appState.company && !isGarage && plan === 'paid30') {
         document.getElementById('companyShamcashInfo').innerHTML = `<strong>حساب شام كاش للتحويل:</strong> ${appState.company.account_id || 'يرجى التواصل مع الإدارة'} | <strong>سعر الصرف:</strong> ${appState.company.exchange_rate}`;
     }
+}
+
+function getDeviceFingerprint() {
+    let devId = localStorage.getItem('abshirou_device_id');
+    if (!devId) {
+        devId = 'DEV-' + Date.now() + '-' + Math.floor(Math.random() * 100000);
+        localStorage.setItem('abshirou_device_id', devId);
+    }
+    return devId;
 }
 
 async function submitSubscription() {
     const payload = {
         accepted_terms: document.getElementById('acceptTerms').checked,
-        name: document.getElementById('subName').value, phone: document.getElementById('subPhone').value,
-        national_id: document.getElementById('subNationalId').value, province: document.getElementById('subProvince').value,
-        vehicle_category: document.getElementById('subCategory').value, provider_category: document.getElementById('subProviderCat').value,
-        delivery_base_fee: document.getElementById('delBaseFee').value, delivery_per_km: document.getElementById('delPerKm').value,
+        name: document.getElementById('subName').value,
+        phone: document.getElementById('subPhone').value,
+        national_id: document.getElementById('subNationalId').value,
+        province: document.getElementById('subProvince').value,
+        area: document.getElementById('subArea').value,
+        invited_by_code: document.getElementById('subInvitedBy').value,
+        device_id: getDeviceFingerprint(),
+        vehicle_category: document.getElementById('subCategory').value,
+        provider_category: document.getElementById('subProviderCat').value,
+        sub_specialty: document.getElementById('subSpecialty').value,
+        vehicle_plate: document.getElementById('subSpecialty').value,
+        delivery_base_fee: document.getElementById('delBaseFee').value,
+        delivery_per_km: document.getElementById('delPerKm').value,
         material_prices: {
             cement: document.getElementById('matCement').value, iron: document.getElementById('matIron').value,
             blocks: document.getElementById('matBlocks').value, sand_gravel: document.getElementById('matSand').value,
             notes: document.getElementById('matNotes').value
         },
         lat: document.getElementById('subLat').value, lng: document.getElementById('subLng').value,
-        address_detail: document.getElementById('subAddress').value, plan_mode: document.getElementById('subPlanMode').value,
+        address_detail: document.getElementById('subAddress').value,
+        plan_mode: document.getElementById('subPlanMode').value,
         tx_id: document.getElementById('subTxId').value
     };
     const res = await fetch('/api/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
     const data = await res.json();
     if (!res.ok) return alert('❌ ' + (data.error || 'خطأ في الاشتراك'));
-    alert('✅ ' + data.message + '\nاحتفظ برقم معرفك السري!');
+    alert(`✅ ${data.message}\n\n🔑 كود الدعوة الخاص بك لمشاركته مع أصدقائك: ${data.invite_code}`);
     document.getElementById('dashSubId').value = data.assigned_id;
     document.getElementById('dashPhone').value = payload.phone;
     loadInitData();
 }
+
 async function setOnlineStatus(isOnline) {
     const subId = document.getElementById('dashSubId').value, phone = document.getElementById('dashPhone').value;
     if (!subId || !phone) return alert('أدخل رقم المعرف السري ورقم الهاتف أولاً');
-    const res = await fetch('/api/subscriber/status', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sub_id: subId, phone: phone, is_online: isOnline }) });
+    let lat = '', lng = '';
+    if (navigator.geolocation) {
+        try {
+            const pos = await new Promise((res, rej) => navigator.geolocation.getCurrentPosition(res, rej, { timeout: 5000 }));
+            lat = pos.coords.latitude.toFixed(6);
+            lng = pos.coords.longitude.toFixed(6);
+        } catch (e) {}
+    }
+    const res = await fetch('/api/subscriber/status', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sub_id: subId, phone: phone, is_online: isOnline, lat: lat, lng: lng })
+    });
     const data = await res.json();
     if (!res.ok) return alert('❌ ' + data.error);
-    alert(`${data.message}\nالأيام المتبقية: ${data.remaining_days} يوم`);
+    alert(`${data.message}\nالأيام المتبقية في اشتراكك: ${data.remaining_days} يوم`);
     loadInitData();
+}
+
+async function activateMyFreeMonth() {
+    const subId = document.getElementById('dashSubId').value, phone = document.getElementById('dashPhone').value;
+    if (!confirm('هل تريد تفعيل شهرك المجاني (30 يوماً) الآن؟')) return;
+    const res = await fetch('/api/subscriber/activate-free-month', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sub_id: subId, phone: phone })
+    });
+    const data = await res.json();
+    alert(data.message || data.error);
+    if (res.ok) loadDashboard();
 }
 
 async function loadDashboard() {
@@ -941,32 +1129,88 @@ async function loadDashboard() {
     if (!res.ok) return alert('❌ ' + (bookings.error || 'بيانات الدخول غير صحيحة'));
     document.getElementById('dashContent').style.display = 'block';
     await loadInitData();
+
+    const inviteCode = 'INV-' + subId;
+    document.getElementById('secretAndPointsBox').innerHTML = `
+        <h3 style="color:#0f172a; margin-bottom:8px;">🔑 هويتك السرية ونظام النقاط والمكافآت</h3>
+        <div style="background:#fee2e2; border:1px solid #fca5a5; padding:8px 10px; border-radius:8px; margin-bottom:10px; font-size:0.84rem; color:#991b1b;">
+            ⚠️ <strong>رقم المعرف السري الخاص بك (ID): <span style="font-size:1.05rem;">${subId}</span></strong><br>
+            احفظه جيداً في مكان آمن ولا تشاركه مع أي شخص أبداً لأنه مفتاح حسابك!
+        </div>
+        <div style="background:#fff; border:1px solid #cbd5e1; padding:10px; border-radius:8px; margin-bottom:8px; font-size:0.86rem;">
+            <div>🎁 <strong>كود الدعوة والمشاركة العام:</strong> <span class="badge badge-blue" style="font-size:0.95rem;">${inviteCode}</span>
+                <button class="btn btn-outline" style="padding:4px 10px; font-size:0.8rem; margin-right:6px;" onclick="copyTextToClipboard('${inviteCode}', 'تم نسخ كود الدعوة للمشاركة مع أصدقائك!')">📋 نسخ الكود</button>
+            </div>
+            <div style="margin-top:6px; color:#475569;">كل 50 صديقاً حقيقياً يسجلون بكودك يمنحونك <strong>شهراً مجانياً مرناً</strong> تفعّله متى ما شئت!</div>
+            <button class="btn btn-wa" style="width:100%; margin-top:8px;" onclick="activateMyFreeMonth()">🎁 تفعيل شهري المجاني (30 يوماً) الآن</button>
+        </div>
+    `;
+
     const myTrips = appState.trips.filter(t => Number(t.sub_id) === Number(subId));
     document.getElementById('driverTripsList').innerHTML = myTrips.length === 0 ? '<p style="color:var(--muted);">لا توجد رحلات نشطة لك.</p>' : myTrips.map(t => {
         const tripPassengers = bookings.filter(b => Number(b.trip_id) === Number(t.id));
+        const manifestText = `📋 كشف ركاب رحلة - تطبيق أبشروا\nالسائق: ${t.driver_name} | لوحة: ${t.vehicle_plate || 'غير محدد'}\nخط السير: من ${t.origin} إلى ${t.destination} (${t.departure_time.replace('T', ' ')})\n-------------------------\n` +
+            (tripPassengers.length === 0 ? 'لا يوجد ركاب' : tripPassengers.map((p, i) => `${i + 1}. الاسم: ${p.customer_name} | الوطني: ${p.national_id || 'غير مدخل'} | هاتف: ${p.customer_phone} | ${p.payment_status}`).join('\n'));
+        const encodedManifest = encodeURIComponent(manifestText);
+
         return `<div class="item-box">
             <strong>🚐 ${t.origin} ⬅️ ${t.destination} (${t.departure_time.replace('T', ' ')})</strong>
             <div style="margin:6px 0; display:flex; gap:6px; flex-wrap:wrap;">
-                <button class="btn btn-accent" style="padding:7px 12px; font-size:0.82rem;" onclick="notifyTripPassengers(${t.id})">🔔 إرسال إنذار الجرس لركاب هذه الرحلة (${tripPassengers.length})</button>
+                <button class="btn btn-accent" style="padding:7px 12px; font-size:0.82rem;" onclick="notifyTripPassengers(${t.id})">🔔 إرسال إنذار الجرس (${tripPassengers.length})</button>
+                <button class="btn btn-map" style="padding:7px 12px; font-size:0.82rem;" onclick="copyTextToClipboard(decodeURIComponent('${encodedManifest}'), '📋 تم نسخ كشف الركاب الرسمي لأمن الكراج!')">📋 نسخ كشف الركاب لأمن الكراج</button>
                 <button class="btn btn-danger" style="padding:7px 12px; font-size:0.82rem;" onclick="deleteTrip(${t.id})">🗑️ حذف الرحلة</button>
             </div>
             <div style="font-size:0.83rem; background:#fff; padding:8px; border-radius:6px; border:1px solid var(--border);">
                 <strong>ركابك (سري لك فقط):</strong>
-                ${tripPassengers.length === 0 ? '<div>لا يوجد ركاب بعد</div>' : tripPassengers.map(p => `<div style="border-bottom:1px dashed #e2e8f0; padding:4px 0;">👤 ${p.customer_name} | 📞 ${p.customer_phone} | ${p.type} (${p.amount} ليرة) ${p.alert_ack ? '✅ استلم التنبيه' : ''}</div>`).join('')}
+                ${tripPassengers.length === 0 ? '<div>لا يوجد ركاب بعد</div>' : tripPassengers.map(p => `
+                    <div style="border-bottom:1px dashed #e2e8f0; padding:6px 0; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px;">
+                        <div>👤 <strong>${p.customer_name}</strong> | الوطني: ${p.national_id || '-'} | 📞 ${p.customer_phone} | (${p.amount} ليرة)<br>
+                        <span style="color:${p.is_paid ? '#16a34a' : '#d97706'}; font-weight:bold;">${p.payment_status}</span> ${p.alert_ack ? '✅ استلم التنبيه' : ''}</div>
+                        ${!p.is_paid ? `<button class="btn btn-wa" style="padding:5px 10px; font-size:0.78rem;" onclick="confirmPaymentStatus('booking', ${p.booking_id})">💰 تأكيد الاستلام (مدفوع)</button>` : ''}
+                    </div>
+                `).join('')}
             </div>
         </div>`;
     }).join('');
+
     document.getElementById('providerOrdersList').innerHTML = (appState.orders || []).map(o => `
         <div class="item-box">
             <div style="display:flex; justify-content:space-between;"><strong>📦 طلب #${o.id} - ${o.province}</strong><span class="badge ${o.status === 'accepted' ? 'badge-green' : 'badge-amber'}">${o.status === 'accepted' ? 'تم الاستلام' : 'متاح'}</span></div>
             <div style="font-size:0.85rem; margin:4px 0;">الزبون: ${o.customer_name} (${o.customer_phone})<br>${o.details}</div>
+            <div style="font-size:0.82rem; font-weight:bold; color:${o.is_paid ? '#16a34a' : '#d97706'}; margin-bottom:4px;">${o.payment_status || '❌ لم يتم الدفع بعد (كاش)'}</div>
             ${o.lat && o.lng ? `<a href="https://google.com{o.lat},${o.lng}" target="_blank" class="btn btn-map" style="margin-bottom:6px;">📍 موقع الزبون</a>` : ''}
             <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">
                 ${o.status !== 'accepted' ? `<button class="btn btn-wa" onclick="acceptOrder(${o.id})">✅ استلام الطلب</button>` : ''}
+                ${!o.is_paid ? `<button class="btn btn-outline" onclick="confirmPaymentStatus('order', ${o.id})">💰 تأكيد قبض المبلغ</button>` : ''}
                 <label class="btn btn-accent" style="cursor:pointer; margin:0;">📷 تصوير وإرسال الفاتورة<input type="file" accept="image/*" capture="environment" style="display:none;" onchange="captureAndSendInvoice(event, ${o.id})"></label>
             </div>
         </div>
     `).join('');
+}
+
+function copyTextToClipboard(text, successMsg) {
+    navigator.clipboard.writeText(text).then(() => alert(successMsg)).catch(() => alert('تعذر النسخ التلقائي، انسخ النص يدوياً.'));
+}
+
+async function confirmPaymentStatus(targetType, id) {
+    const res = await fetch('/api/payment/confirm', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ target_type: targetType, id: id })
+    });
+    const data = await res.json();
+    alert(data.message || data.error);
+    if (res.ok) loadDashboard();
+}
+
+async function rateItem(type, id) {
+    const stars = prompt('أدخل تقييمك من 1 إلى 5 نجوم ⭐:', '5');
+    if (!stars) return;
+    const url = type === 'trip' ? '/api/trips/rate' : '/api/subscriber/rate';
+    const body = type === 'trip' ? { trip_id: id, stars: stars } : { sub_id: id, stars: stars };
+    const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const data = await res.json();
+    alert(data.message || data.error);
+    loadInitData();
 }
 
 async function publishTrip() {
@@ -975,7 +1219,8 @@ async function publishTrip() {
         origin: document.getElementById('tripOrigin').value, destination: document.getElementById('tripDest').value,
         origin_detail: document.getElementById('tripOriginDet').value, destination_detail: document.getElementById('tripDestDet').value,
         departure_time: document.getElementById('tripTime').value, available_seats: document.getElementById('tripSeats').value,
-        base_price: document.getElementById('tripSeatPrice').value, light_parcel_price: document.getElementById('tripParcelPrice').value, price_per_kg: 10
+        base_price: document.getElementById('tripSeatPrice').value, light_parcel_price: document.getElementById('tripParcelPrice').value,
+        vehicle_plate: document.getElementById('tripVehiclePlate').value, price_per_kg: 10
     };
     const res = await fetch('/api/trips/add', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
     const data = await res.json();
@@ -1018,6 +1263,18 @@ function captureAndSendInvoice(event, orderId) {
         img.src = e.target.result;
     };
     reader.readAsDataURL(file);
+}
+
+async function adminVerifyGarage() {
+    const pass = document.getElementById('adminPass').value;
+    const subId = document.getElementById('admVerifyGarageId').value;
+    if (!pass || !subId) return alert('أدخل كلمة مرور الإدارة ورقم معرف موظف أمن الكراج');
+    const res = await fetch('/api/admin/verify-garage', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ admin_pass: pass, sub_id: subId })
+    });
+    const data = await res.json();
+    alert(data.message || data.error);
 }
 
 async function saveAdminSettings() {
