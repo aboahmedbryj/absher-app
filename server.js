@@ -8,6 +8,9 @@ const GOOGLE_DRIVE_WEBHOOK = process.env.GOOGLE_DRIVE_WEBHOOK || '';
 const ADMIN_PASS = process.env.ADMIN_PASS || 'faradora2026';
 
 const SUB_FEES_SYP = {
+    worker: 20,              // العمال والورشات (معلم دهان، نجارة، تنظيف...)
+    professional: 50,        // المهنيون (مهندس، محامي، محاسب...)
+    garage_security: 0,      // أمن الكراج (اشتراك مجاني مدى الحياة)
     home: 100,
     moto: 150,
     home_maintenance: 180,
@@ -17,8 +20,8 @@ const SUB_FEES_SYP = {
     wholesale_car: 450,
     tanker: 500,
     pullman_bus: 600,
-    construction_office: 700,    heavy_equipment: 700,
-
+    construction_office: 700,
+    heavy_equipment: 700
 };
 
 const PROVIDER_FEES_SYP = {
@@ -96,7 +99,6 @@ function saveDB() {
     fs.writeFileSync(tmpFile, JSON.stringify(db, null, 2), 'utf8');
     fs.renameSync(tmpFile, DB_FILE);
 }
-
 function sendJson(res, statusCode, payload) {
     res.writeHead(statusCode, {
         'Content-Type': 'application/json; charset=utf-8',
@@ -113,6 +115,7 @@ function cleanText(str, maxLen = 300) {
 function normalizePhone(phone) {
     return String(phone || '').replace(/[^\d+]/g, '').trim();
 }
+
 function calcDistanceKm(lat1, lon1, lat2, lon2) {
     const la1 = parseFloat(lat1), lo1 = parseFloat(lon1);
     const la2 = parseFloat(lat2), lo2 = parseFloat(lon2);
@@ -207,7 +210,6 @@ function syncToGoogleDrive(payload) {
         req.end();
     } catch (e) {}
 }
-
 const server = http.createServer(function(req, res) {
     const clientIp = req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown';
     if (!checkRateLimit(clientIp)) {
@@ -226,13 +228,29 @@ const server = http.createServer(function(req, res) {
         }
         return sendJson(res, 404, { error: 'ملف الواجهة index.html غير موجود' });
     }
+
     if (req.method === 'GET' && pathname === '/api/init') {
         const userLat = reqUrl.searchParams.get('lat');
         const userLng = reqUrl.searchParams.get('lng');
+        const filterProv = cleanText(reqUrl.searchParams.get('province'), 40);
+        const filterArea = cleanText(reqUrl.searchParams.get('area'), 60);
+        const filterSpec = cleanText(reqUrl.searchParams.get('specialty'), 60);
         const remainingPromo = Math.max(0, 500 - Object.keys(db.subscribers).length);
 
-        const activeProviders = Object.values(db.subscribers)
-            .filter(isSubscriptionValid)
+        let activeProviders = Object.values(db.subscribers)
+            .filter(function(s) {
+                if (!isSubscriptionValid(s)) return false;
+                if (s.vehicle_category === 'garage_security') return false;
+                if (filterProv && s.province && !s.province.includes(filterProv)) return false;
+                if (filterArea && s.area && !s.area.includes(filterArea) && !(s.address_detail && s.address_detail.includes(filterArea))) return false;
+                if (filterSpec) {
+                    const matchSpec = (s.sub_specialty && s.sub_specialty.includes(filterSpec)) ||
+                                      (s.name && s.name.includes(filterSpec)) ||
+                                      (s.provider_category && s.provider_category.includes(filterSpec));
+                    if (!matchSpec) return false;
+                }
+                return true;
+            })
             .map(function(s) {
                 const dist = (userLat && userLng && s.lat && s.lng) ? calcDistanceKm(userLat, userLng, s.lat, s.lng) : null;
                 return {
@@ -240,9 +258,11 @@ const server = http.createServer(function(req, res) {
                     name: s.name,
                     phone: s.phone,
                     province: s.province || 'دمشق',
+                    area: s.area || '',
                     address_detail: s.address_detail || '',
                     vehicle_category: s.vehicle_category,
                     provider_category: s.provider_category,
+                    sub_specialty: s.sub_specialty || '',
                     is_online: s.is_online !== false,
                     lat: s.lat || '',
                     lng: s.lng || '',
@@ -278,8 +298,11 @@ const server = http.createServer(function(req, res) {
                 lng: o.lng || '',
                 details: o.details,
                 status: o.status,
+                provider_id: o.provider_id || '',
                 provider_name: o.provider_name,
                 provider_phone: o.provider_phone,
+                payment_method: o.payment_method || 'cash',
+                payment_status: o.payment_status || 'unpaid',
                 invoice_image: o.invoice_image || '',
                 delivery_fee: o.delivery_fee || 0,
                 created_at: o.created_at || ''
@@ -295,116 +318,6 @@ const server = http.createServer(function(req, res) {
             remaining_promo: remainingPromo
         });
     }
-
-    if (req.method === 'GET' && pathname === '/api/bookings') {
-        const p = normalizePhone(reqUrl.searchParams.get('phone'));
-        const t = Number(reqUrl.searchParams.get('trip_id'));
-        const s = Number(reqUrl.searchParams.get('sub_id'));
-        const driverPhone = normalizePhone(reqUrl.searchParams.get('driver_phone'));
-
-        if (p) {
-            const myBookings = db.bookings.filter(function(b) {
-                return normalizePhone(b.customer_phone) === p;
-            });
-            return sendJson(res, 200, myBookings);
-        }
-
-        if (Number.isInteger(s) && s > 0 && driverPhone) {
-            const sub = db.subscribers[s];
-            if (!sub || normalizePhone(sub.phone) !== driverPhone) {
-                return sendJson(res, 403, { error: 'بيانات التحقق للسائق غير صحيحة.' });
-            }
-            let list = db.bookings.filter(function(b) { return Number(b.sub_id) === s; });
-            if (Number.isInteger(t) && t > 0) {
-                list = list.filter(function(b) { return Number(b.trip_id) === t; });
-            }
-            return sendJson(res, 200, list);
-        }
-
-        return sendJson(res, 403, { error: 'يرجى إدخال رقم هاتفك لعرض حجوزاتك الخاصة فقط.' });
-    }
-
-    if (req.method === 'GET' && pathname === '/api/events') {
-        const p = normalizePhone(reqUrl.searchParams.get('phone'));
-        const s = reqUrl.searchParams.get('sub_id') ? String(Number(reqUrl.searchParams.get('sub_id'))) : '';
-        res.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-cache, no-transform', 'Connection': 'keep-alive' });
-        res.write(': connected\n\n');
-        if (p) addSseClient(sseClients.passengers, p, res);
-        if (s) addSseClient(sseClients.drivers, s, res);
-        const ka = setInterval(function() { try { res.write(': ping\n\n'); } catch (e) {} }, 25000);
-        req.on('close', function() {
-            clearInterval(ka);
-            if (p) removeSseClient(sseClients.passengers, p, res);
-            if (s) removeSseClient(sseClients.drivers, s, res);
-        });
-        return;
-    }
-
-    let body = '';
-    req.on('data', function(chunk) {
-        body += chunk;
-        if (body.length > 6 * 1024 * 1024) req.destroy();
-    });
-
-    req.on('end', function() {
-        let data = {};
-        if (body) {
-            try { data = JSON.parse(body); }
-            catch (e) { return sendJson(res, 400, { error: 'صيغة البيانات غير صالحة' }); }
-        }
-
-        if (req.method === 'POST' && pathname === '/api/company/qr') {
-            if (String(data.admin_pass || '') !== ADMIN_PASS) {
-                return sendJson(res, 403, { error: 'كلمة مرور الإدارة غير صحيحة.' });
-            }
-            if (data.account_id !== undefined) db.company_shamcash.account_id = cleanText(data.account_id, 100);
-            if (data.qr_image) db.company_shamcash.qr_image = data.qr_image;
-            if (data.exchange_rate && parseFloat(data.exchange_rate) > 0) db.company_shamcash.exchange_rate = parseFloat(data.exchange_rate);
-            if (data.max_moto_base_fee !== undefined) db.settings.max_moto_base_fee = Math.max(1, parseFloat(data.max_moto_base_fee) || 15);
-            if (data.max_moto_per_km !== undefined) db.settings.max_moto_per_km = Math.max(1, parseFloat(data.max_moto_per_km) || 5);
-            if (data.max_car_base_fee !== undefined) db.settings.max_car_base_fee = Math.max(1, parseFloat(data.max_car_base_fee) || 25);
-            if (data.max_car_per_km !== undefined) db.settings.max_car_per_km = Math.max(1, parseFloat(data.max_car_per_km) || 10);
-            saveDB();
-            return sendJson(res, 200, { message: 'تم تحديث إعدادات الشركة وسقوف التسعير بنجاح!' });
-        }
-
-        if (req.method === 'POST' && pathname === '/api/subscribe') {
-            if (!data.accepted_terms) {
-                return sendJson(res, 400, { error: 'يجب الموافقة على شروط الاستخدام وسياسة الخصوصية أولاً.' });
-            }
-            const name = cleanText(data.name, 100);
-            const phone = normalizePhone(data.phone);
-            if (!name || !phone) return sendJson(res, 400, { error: 'يرجى إدخال الاسم الكامل ورقم الهاتف' });
-
-            const isFreeTrial = data.plan_mode === 'free21';
-            const cleanTx = isFreeTrial ? ('FREE21_' + Date.now()) : cleanText(data.tx_id, 60).toUpperCase();
-            if (!isFreeTrial) {
-                if (!cleanTx) return sendJson(res, 400, { error: 'يرجى إدخال رقم إشعار تحويل شام كاش' });
-                if (db.used_transactions.includes(cleanTx)) return sendJson(res, 400, { error: 'رقم إشعار شام كاش مستخدم مسبقاً!' });
-                db.used_transactions.push(cleanTx);
-            }
-
-            const isTop500 = Object.keys(db.subscribers).length < 500;
-            const newId = data.sub_id && db.subscribers[parseInt(data.sub_id, 10)]
-                ? parseInt(data.sub_id, 10)
-                : (Math.floor(Math.random() * 80000) + 10000);
-
-            const category = cleanText(data.vehicle_category || 'home', 50);
-            const providerCat = cleanText(data.provider_category || 'gas_cylinder', 50);
-            const truckOwnerType = data.truck_owner_type === 'company' ? 'company' : 'individual';
-            const count = Math.max(1, parseInt(data.vehicles_count, 10) || 1);
-
-            let unitFee = 100;
-            if (category === 'provider') unitFee = PROVIDER_FEES_SYP[providerCat] || 250;
-            else if (category === 'trucks') unitFee = (truckOwnerType === 'company') ? 600 : 500;
-            else unitFee = SUB_FEES_SYP[category] || 100;
-
-            const effectiveCount = (category === 'trucks' && truckOwnerType === 'individual') ? 1 : count;
-            const baseSyp = unitFee * effectiveCount;
-            const totalPaid = isFreeTrial ? 0 : (isTop500 ? Math.round(baseSyp * 0.85) : baseSyp);
-            const durationDays = isFreeTrial ? 21 : 30;
-            const expiresAt = new Date(Date.now() + durationDays * 24 * 60 * 60 * 1000).toISOString();
-
             let deliveryBase = Math.max(0, parseFloat(data.delivery_base_fee) || 0);
             let deliveryPerKm = Math.max(0, parseFloat(data.delivery_per_km) || 0);
             if (category === 'moto') {
@@ -420,23 +333,48 @@ const server = http.createServer(function(req, res) {
                     cement: cleanText(data.material_prices.cement, 50),
                     iron: cleanText(data.material_prices.iron, 50),
                     blocks: cleanText(data.material_prices.blocks, 50),
-                    blocks: cleanText(data.material_prices.blocks, 50),
                     sand_gravel: cleanText(data.material_prices.sand_gravel, 50),
                     notes: cleanText(data.material_prices.notes, 150)
                 } : {};
 
+            const inviteCode = 'INV-' + newId;
+            const invitedBy = cleanText(data.invited_by_code, 30).toUpperCase();
+            const deviceId = cleanText(data.device_id, 100);
+
+            if (invitedBy && invitedBy.startsWith('INV-')) {
+                const inviterId = parseInt(invitedBy.replace('INV-', ''), 10);
+                const inviter = db.subscribers[inviterId];
+                const sameDevice = deviceId && Object.values(db.subscribers).some(function(s) { return s.device_id === deviceId; });
+                if (inviter && inviter.phone !== phone && !sameDevice) {
+                    inviter.points_count = (inviter.points_count || 0) + 1;
+                    if (inviter.points_count >= 50 && (inviter.free_months_used_year || 0) < 2) {
+                        inviter.points_count = 0;
+                        inviter.free_months_available = (inviter.free_months_available || 0) + 1;
+                    }
+                }
+            }
+
             db.subscribers[newId] = {
                 sub_id: newId,
+                invite_code: inviteCode,
+                invited_by_code: invitedBy,
+                device_id: deviceId,
+                points_count: 0,
+                free_months_available: 0,
+                free_months_used_year: 0,
                 subscriber_type: cleanText(data.subscriber_type || 'مشترك', 50),
                 name: name,
                 national_id: cleanText(data.national_id, 30),
                 phone: phone,
                 province: cleanText(data.province || 'دمشق', 40),
+                area: cleanText(data.area, 60),
                 address_detail: cleanText(data.address_detail, 150),
                 lat: cleanText(data.lat, 30),
                 lng: cleanText(data.lng, 30),
                 vehicle_category: category,
                 provider_category: providerCat,
+                sub_specialty: cleanText(data.sub_specialty, 100),
+                vehicle_plate: cleanText(data.vehicle_plate, 30),
                 truck_owner_type: truckOwnerType,
                 vehicles_count: effectiveCount,
                 shamcash_account: cleanText(data.shamcash_account || phone, 60),
@@ -445,7 +383,8 @@ const server = http.createServer(function(req, res) {
                 total_paid: totalPaid,
                 duration_days: durationDays,
                 expires_at: expiresAt,
-                is_active: true,
+                is_active: isGarageSecurity ? false : true,
+                is_verified: isGarageSecurity ? false : true,
                 is_online: true,
                 delivery_base_fee: deliveryBase,
                 delivery_per_km: deliveryPerKm,
@@ -456,7 +395,7 @@ const server = http.createServer(function(req, res) {
             saveDB();
 
             syncToGoogleDrive({
-                action: isFreeTrial ? 'تجربة_21_يوم' : 'اشتراك_جديد',
+                action: isGarageSecurity ? 'طلب_أمن_كراج' : (isFreeTrial ? 'تجربة_مجانية' : 'اشتراك_جديد'),
                 sub_id: newId,
                 category: category,
                 province: db.subscribers[newId].province,
@@ -466,10 +405,19 @@ const server = http.createServer(function(req, res) {
                 total_paid: totalPaid
             });
 
+            if (isGarageSecurity) {
+                return sendJson(res, 200, {
+                    message: '🛡️ تم استلام طلب تسجيل أمن الكراج بنجاح! رقم معرفك السري: ' + newId + ' (احفظه جيداً ولا تشاركه مع أحد). سيتم تفعيل حسابك المجاني بعد التحقق من الإدارة.',
+                    assigned_id: newId,
+                    invite_code: inviteCode
+                });
+            }
+
             const bonusMsg = isTop500 ? ' 🎉 (شمل خصم 15% لأول 500 مشترك).' : '';
             return sendJson(res, 200, {
-                message: 'تم تفعيل حساب (' + name + ') لمدة ' + durationDays + ' يوماً! رقم معرفك السري: ' + newId + bonusMsg,
+                message: 'تم تفعيل حساب (' + name + ') لمدة ' + durationDays + ' يوماً! ⚠️ رقم معرفك السري الخاص: ' + newId + ' (احفظه جيداً ولا تشاركه مع أحد).' + bonusMsg,
                 assigned_id: newId,
+                invite_code: inviteCode,
                 total_paid: totalPaid,
                 expires_at: expiresAt
             });
@@ -481,7 +429,7 @@ const server = http.createServer(function(req, res) {
                 return sendJson(res, 403, { error: 'رقم المعرف أو الهاتف غير مطابق.' });
             }
             if (!isSubscriptionValid(sub)) {
-                return sendJson(res, 403, { error: 'انتهت مدة اشتراكك، يرجى التجديد.' });
+                return sendJson(res, 403, { error: 'انتهت مدة اشتراكك أو الحساب بانتظار التفعيل.' });
             }
             sub.is_online = Boolean(data.is_online);
             if (data.lat && data.lng) {
@@ -506,7 +454,8 @@ const server = http.createServer(function(req, res) {
             saveDB();
             return sendJson(res, 200, { message: 'تم تسجيل تقييمك بنجاح: ⭐ ' + sub.rating });
         }
-                if (req.method === 'POST' && pathname === '/api/trips/add') {
+
+        if (req.method === 'POST' && pathname === '/api/trips/add') {
             const sub = db.subscribers[parseInt(data.sub_id, 10)];
             if (!sub || !isSubscriptionValid(sub) || normalizePhone(sub.phone) !== normalizePhone(data.driver_phone)) {
                 return sendJson(res, 403, { error: 'رقم المعرف أو رقم الهاتف غير مطابق أو الاشتراك منتهي.' });
@@ -524,6 +473,7 @@ const server = http.createServer(function(req, res) {
                 sub_id: sub.sub_id,
                 driver_name: sub.name,
                 driver_phone: sub.phone,
+                vehicle_plate: cleanText(data.vehicle_plate || sub.vehicle_plate, 30),
                 shamcash_account: sub.shamcash_account,
                 qr_image: sub.qr_image,
                 vehicle_category: sub.vehicle_category,
@@ -543,6 +493,7 @@ const server = http.createServer(function(req, res) {
                 price_per_kg: Math.max(0, parseFloat(data.price_per_kg) || 10),
                 rating: sub.rating || 5.0,
                 rating_count: sub.rating_count || 0,
+                garage_approved: false,
                 status_alert: ''
             });
             saveDB();
@@ -553,69 +504,6 @@ const server = http.createServer(function(req, res) {
             const tripId = Number(data.trip_id), subId = Number(data.sub_id);
             const sub = db.subscribers[subId];
             if (!sub || normalizePhone(sub.phone) !== normalizePhone(data.driver_phone)) {
-                return sendJson(res, 403, { error: 'فشل التحقق من هوية الكابتن.' });
-            }
-            const trip = db.trips.find(function(t) { return Number(t.id) === tripId && Number(t.sub_id) === subId; });
-            if (!trip) return sendJson(res, 403, { error: 'الرحلة غير موجودة أو لا تملك صلاحية تعديلها' });
-
-            const alertId = 'ALERT_' + Date.now(), nowIso = new Date().toISOString();
-            trip.status_alert = '🚨 الكابتن جاهز الآن وبدأ التحرك!';
-            let notifiedCount = 0, liveDeliveredCount = 0;
-
-            db.bookings.forEach(function(b) {
-                if (Number(b.trip_id) === tripId) {
-                    const msg = '🔔 تنبيه انطلاق عاجل: مرحباً ' + (b.customer_name || 'راكبنا') + '، كابتن رحلتك (' + trip.origin + ' ⬅️ ' + trip.destination + ') جاهز للانطلاق الآن!';
-                    b.trip_alert = msg;
-                    b.trip_alert_id = alertId;
-                    b.trip_alert_at = nowIso;
-                    b.alert_ack = false;
-                    b.alert_ack_at = '';
-                    notifiedCount++;
-                    if (pushSseEvent(sseClients.passengers, normalizePhone(b.customer_phone), 'trip_alert', {
-                        booking_id: b.booking_id,
-                        trip_id: tripId,
-                        alert_id: alertId,
-                        message: msg,
-                        sent_at: nowIso,
-                        play_alarm: true
-                    })) liveDeliveredCount++;
-                }
-            });
-            saveDB();
-            return sendJson(res, 200, { message: '🔔 تم إرسال إنذار الجرس لركاب هذه الرحلة فقط (' + notifiedCount + ' راكب).' });
-        }
-
-        if (req.method === 'POST' && pathname === '/api/bookings/ack') {
-            const booking = db.bookings.find(function(b) {
-                return Number(b.booking_id) === Number(data.booking_id) && normalizePhone(b.customer_phone) === normalizePhone(data.customer_phone);
-            });
-            if (!booking) return sendJson(res, 404, { error: 'الحجز غير موجود أو رقم الهاتف غير مطابق' });
-            booking.alert_ack = true;
-            booking.alert_ack_at = new Date().toISOString();
-            saveDB();
-            pushSseEvent(sseClients.drivers, String(booking.sub_id), 'passenger_ack', {
-                booking_id: booking.booking_id,
-                trip_id: booking.trip_id,
-                customer_name: booking.customer_name,
-                customer_phone: booking.customer_phone,
-                ack_at: booking.alert_ack_at
-            });
-            return sendJson(res, 200, { message: '✅ تم تأكيد استلامك للتنبيه وإبلاغ الكابتن!' });
-        }
-
-        if (req.method === 'POST' && pathname === '/api/trips/delete') {
-            const sub = db.subscribers[Number(data.sub_id)];
-            if (!sub || normalizePhone(sub.phone) !== normalizePhone(data.driver_phone)) {
-                return sendJson(res, 403, { error: 'رقم المعرف أو الهاتف غير صحيح لحذف الرحلة.' });
-            }
-            const before = db.trips.length;
-            db.trips = db.trips.filter(function(t) { return !(Number(t.id) === Number(data.trip_id) && Number(t.sub_id) === Number(data.sub_id)); });
-            if (db.trips.length === before) return sendJson(res, 403, { error: 'تعذر حذف الرحلة' });
-            db.bookings = db.bookings.filter(function(b) { return Number(b.trip_id) !== Number(data.trip_id); });
-            saveDB();
-            return sendJson(res, 200, { message: 'تم حذف الرحلة بنجاح!' });
-        }
-
         if (req.method === 'POST' && pathname === '/api/trips/rate') {
             const trip = db.trips.find(function(t) { return Number(t.id) === Number(data.trip_id); });
             if (!trip) return sendJson(res, 404, { error: 'الرحلة غير موجودة' });
@@ -637,6 +525,7 @@ const server = http.createServer(function(req, res) {
 
             const customerPhone = normalizePhone(data.customer_phone);
             const customerName = cleanText(data.customer_name, 80);
+            const nationalId = cleanText(data.national_id, 30);
             if (!customerPhone || !customerName) return sendJson(res, 400, { error: 'يرجى إدخال اسم الراكب ورقم هاتفه' });
 
             const isPaidShamCash = data.pay_method === 'shamcash';
@@ -670,6 +559,7 @@ const server = http.createServer(function(req, res) {
                 driver_name: trip.driver_name,
                 driver_phone: trip.driver_phone,
                 customer_name: customerName,
+                national_id: nationalId,
                 customer_phone: customerPhone,
                 lat: cleanText(data.lat, 30),
                 lng: cleanText(data.lng, 30),
@@ -677,18 +567,33 @@ const server = http.createServer(function(req, res) {
                 location_note: cleanText(data.location_note, 150),
                 type: bookingLabel,
                 amount: finalPrice,
-                is_paid: isPaidShamCash,
-                payment_status: isPaidShamCash ? '✅ مدفوع شام كاش (' + cleanRef + ')' : '💵 كاش عند الركوب',
+                is_paid: false,
+                pay_method: isPaidShamCash ? 'shamcash' : 'cash',
+                tx_reference: cleanRef,
+                payment_status: isPaidShamCash
+                    ? '⏳ بانتظار تأكيد سحب شام كاش (' + cleanRef + ')'
+                    : '❌ لم يتم الدفع بعد (كاش عند الوصول / المكتب)',
                 trip_alert: '',
                 alert_ack: false
             };
             db.bookings.push(rec);
             saveDB();
 
+            pushSseEvent(sseClients.drivers, String(trip.sub_id), 'new_booking', {
+                booking_id: rec.booking_id,
+                customer_name: rec.customer_name,
+                pay_method: rec.pay_method,
+                tx_reference: cleanRef,
+                message: isPaidShamCash
+                    ? '💰 حوالة شام كاش جديدة برقم (' + cleanRef + ') من ' + customerName + ' — يرجى سحب المبلغ وتأكيد الاستلام!'
+                    : '💵 حجز جديد (دفع كاش عند الوصول) من ' + customerName
+            });
+
             syncToGoogleDrive({
                 action: 'حجز_جديد',
                 driver: trip.driver_name,
                 customer_name: rec.customer_name,
+                national_id: nationalId,
                 customer_phone: customerPhone,
                 type: bookingLabel,
                 amount: finalPrice,
@@ -699,8 +604,8 @@ const server = http.createServer(function(req, res) {
                 status: 'تم تأكيد الحجز بنجاح',
                 booking_id: rec.booking_id,
                 driver_name: trip.driver_name,
-                              driver_phone: trip.driver_phone,
-                payment_info: isPaidShamCash ? 'شام كاش (' + cleanRef + ')' : 'كاش للسائق',
+                driver_phone: trip.driver_phone,
+                payment_info: rec.payment_status,
                 final_price: finalPrice
             });
         }
@@ -713,12 +618,16 @@ const server = http.createServer(function(req, res) {
                 return sendJson(res, 400, { error: 'يرجى إدخال الاسم ورقم الهاتف والتفاصيل' });
             }
 
+            const isShamCash = data.pay_method === 'shamcash';
+            const txRef = isShamCash ? cleanText(data.tx_reference, 60).toUpperCase() : '';
+
             db.service_orders.unshift({
                 id: Date.now(),
                 sector: cleanText(data.sector || 'home', 40),
                 provider_category: cleanText(data.provider_category || 'all', 40),
                 target_sub_id: data.target_sub_id ? Number(data.target_sub_id) : null,
                 province: cleanText(data.province || 'دمشق', 40),
+                area: cleanText(data.area, 60),
                 truck_type: cleanText(data.truck_type, 60),
                 approx_weight: cleanText(data.approx_weight, 40),
                 pickup_point: cleanText(data.pickup_point, 150),
@@ -728,6 +637,12 @@ const server = http.createServer(function(req, res) {
                 customer_phone: customerPhone,
                 details: details,
                 delivery_fee: Math.max(0, parseFloat(data.delivery_fee) || 0),
+                pay_method: isShamCash ? 'shamcash' : 'cash',
+                tx_reference: txRef,
+                is_paid: false,
+                payment_status: isShamCash
+                    ? '⏳ بانتظار تأكيد شام كاش (' + txRef + ')'
+                    : '❌ لم يتم الدفع بعد (كاش)',
                 status: 'pending',
                 provider_name: '',
                 provider_phone: '',
@@ -782,32 +697,137 @@ const server = http.createServer(function(req, res) {
             return sendJson(res, 200, { message: '📷 تم إرسال صورة الفاتورة فوراً إلى طالب الخدمة!' });
         }
 
-        if (req.method === 'POST' && path === '/api/orders/delete') {
+        if (req.method === 'POST' && pathname === '/api/orders/delete') {
             const before = db.service_orders.length;
             db.service_orders = db.service_orders.filter(function(o) { return Number(o.id) !== Number(data.order_id); });
             if (db.service_orders.length === before) return sendJson(res, 404, { error: 'الطلب غير موجود' });
             saveDB();
             return sendJson(res, 200, { message: 'تم حذف الطلب بنجاح' });
         }
-                // جلب المزودين المتاحين حسب المدينة والقسم
-                if (req.method === 'GET' && pathname === '/api/providers/available') {
-            const urlParams = new URL(req.url, `http://${req.headers.host}`).searchParams;
-            const city = urlParams.get('city') || 'دمشق';
-            const category = urlParams.get('category') || '';
-            const specialty = urlParams.get('specialty') || '';
-                    
-            const allProviders = db.providers || db.users || [];
-            const available = allProviders.filter(p => {
-                const isOnline = p.is_online === true;
-                const matchCity = !city || (p.city && p.city.includes(city));
-                const matchCategory = !category || p.service_category === category;
-                const matchSpecialty = !specialty || (p.sub_specialty && p.sub_specialty.includes(specialty));
-                return isOnline && matchCity && matchCategory && matchSpecialty;
+
+        if (req.method === 'POST' && pathname === '/api/payment/confirm') {
+            const targetType = data.target_type || 'booking';
+            if (targetType === 'booking') {
+                const booking = db.bookings.find(function(b) { return Number(b.booking_id) === Number(data.id); });
+                if (!booking) return sendJson(res, 404, { error: 'الحجز غير موجود' });
+                booking.is_paid = true;
+                booking.payment_status = booking.pay_method === 'shamcash'
+                    ? '✅ مدفوع (واصل عبر شام كاش)'
+                    : '✅ مدفوع (تم القبض كاش)';
+                saveDB();
+                return sendJson(res, 200, { message: '✅ تم تأكيد استلام المبلغ وتحديث حالة الراكب إلى مدفوع!' });
+            } else {
+                const order = db.service_orders.find(function(o) { return Number(o.id) === Number(data.id); });
+                if (!order) return sendJson(res, 404, { error: 'الطلب غير موجود' });
+                order.is_paid = true;
+                order.payment_status = order.pay_method === 'shamcash'
+                    ? '✅ مدفوع (واصل عبر شام كاش)'
+                    : '✅ مدفوع (تم القبض كاش)';
+                saveDB();
+                return sendJson(res, 200, { message: '✅ تم تأكيد استلام المبلغ للطلب بنجاح!' });
+            }
+        }
+
+        if (req.method === 'POST' && pathname === '/api/subscriber/activate-free-month') {
+            const sub = db.subscribers[parseInt(data.sub_id, 10)];
+            if (!sub || normalizePhone(sub.phone) !== normalizePhone(data.phone)) {
+                return sendJson(res, 403, { error: 'بيانات التحقق غير صحيحة.' });
+            }
+            if ((sub.free_months_available || 0) <= 0) {
+                return sendJson(res, 400, { error: 'لا يوجد رصيد أشهر مجانية متاح حالياً في حسابك.' });
+            }
+            const currentExp = sub.expires_at ? new Date(sub.expires_at).getTime() : Date.now();
+            const baseTime = Math.max(Date.now(), currentExp);
+            sub.expires_at = new Date(baseTime + 30 * 24 * 60 * 60 * 1000).toISOString();
+            sub.free_months_available -= 1;
+            sub.free_months_used_year = (sub.free_months_used_year || 0) + 1;
+            sub.is_active = true;
+            saveDB();
+            return sendJson(res, 200, { message: '🎁 تم تفعيل شهرك المجاني (30 يوماً) بنجاح!', expires_at: sub.expires_at });
+        }
+
+        if (req.method === 'POST' && pathname === '/api/garage/manifest') {
+            const plate = cleanText(data.vehicle_plate, 30);
+            const tripId = Number(data.trip_id);
+            const trip = db.trips.find(function(t) {
+                return (tripId && Number(t.id) === tripId) || (plate && t.vehicle_plate && t.vehicle_plate.includes(plate));
             });
+            if (!trip) return sendJson(res, 404, { error: 'لا توجد رحلة مطابقة لرقم اللوحة المدخل.' });
+
+            const passengers = db.bookings
+                .filter(function(b) { return Number(b.trip_id) === Number(trip.id); })
+                .map(function(b, idx) {
+                    return {
+                        num: idx + 1,
+                        name: b.customer_name,
+                        national_id: b.national_id || 'غير مدخل',
+                        phone: b.customer_phone,
+                        payment_status: b.payment_status
+                    };
+                });
+
+            return sendJson(res, 200, { trip: trip, passengers: passengers, total: passengers.length });
+        }
+
+        if (req.method === 'POST' && pathname === '/api/garage/approve') {
+            const officer = db.subscribers[parseInt(data.sub_id, 10)];
+            if (!officer || officer.vehicle_category !== 'garage_security' || !officer.is_active) {
+                return sendJson(res, 403, { error: 'هذا الحساب غير مفعل كأمن كراج.' });
+            }
+            const trip = db.trips.find(function(t) { return Number(t.id) === Number(data.trip_id); });
+            if (!trip) return sendJson(res, 404, { error: 'الرحلة غير موجودة.' });
+
+            trip.garage_approved = true;
+            trip.garage_approved_at = new Date().toISOString();
+            saveDB();
+            return sendJson(res, 200, { message: '🛡️ تم تدقيق واعتماد كشف الركاب من أمن الكراج بنجاح.' });
+        }
+
+        if (req.method === 'POST' && pathname === '/api/admin/verify-garage') {
+            if (String(data.admin_pass || '') !== ADMIN_PASS) {
+                return sendJson(res, 403, { error: 'كلمة مرور الإدارة غير صحيحة.' });
+            }
+            const officer = db.subscribers[parseInt(data.sub_id, 10)];
+            if (!officer) return sendJson(res, 404, { error: 'الحساب غير موجود.' });
+            officer.is_active = true;
+            officer.is_verified = true;
+            saveDB();
+            return sendJson(res, 200, { message: '✅ تم تفعيل حساب أمن الكراج المجاني بنجاح.' });
+        }
+
+        if (req.method === 'GET' && pathname === '/api/providers/available') {
+            const userLat = reqUrl.searchParams.get('lat');
+            const userLng = reqUrl.searchParams.get('lng');
+            const province = cleanText(reqUrl.searchParams.get('province') || reqUrl.searchParams.get('city'), 40);
+            const area = cleanText(reqUrl.searchParams.get('area'), 60);
+            const specialty = cleanText(reqUrl.searchParams.get('specialty'), 60);
+
+            const available = Object.values(db.subscribers)
+                .filter(function(s) {
+                    if (!isSubscriptionValid(s) || s.is_online === false) return false;
+                    if (s.vehicle_category === 'garage_security') return false;
+                    if (province && s.province && !s.province.includes(province)) return false;
+                    if (area && s.area && !s.area.includes(area)) return false;
+                    if (specialty) {
+                        const match = (s.sub_specialty && s.sub_specialty.includes(specialty)) ||
+                                      (s.name && s.name.includes(specialty)) ||
+                                      (s.provider_category && s.provider_category.includes(specialty));
+                        if (!match) return false;
+                    }
+                    return true;
+                })
+                .map(function(s) {
+                    const dist = (userLat && userLng && s.lat && s.lng) ? calcDistanceKm(userLat, userLng, s.lat, s.lng) : null;
+                    return { ...s, distance_km: dist };
+                })
+                .sort(function(a, b) {
+                    if (a.distance_km === null) return 1;
+                    if (b.distance_km === null) return -1;
+                    return a.distance_km - b.distance_km;
+                });
 
             return sendJson(res, 200, { success: true, providers: available });
         }
-
 
         return sendJson(res, 404, { error: 'Not found' });
     });
