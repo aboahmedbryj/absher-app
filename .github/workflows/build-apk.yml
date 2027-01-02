@@ -8,39 +8,40 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
 
-      - name: Setup Java
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Flutter
+      - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.24.0'
           channel: 'stable'
+          cache: true
 
-      - name: Prepare Clean Flutter App
+      - name: Generate Android files with valid package name
+        run: flutter create . --project-name abshirou_app --platforms=android
+
+      - name: Add required permissions to AndroidManifest
         run: |
-          mkdir -p /tmp/app_src
-          cp pubspec.yaml /tmp/app_src/
-          cp -r lib /tmp/app_src/
-          rm -rf *
-          flutter create --platforms=android --org=com.faradoramastech.abshirou .
-          cp /tmp/app_src/pubspec.yaml .
-          rm -rf lib/*
-          cp -r /tmp/app_src/lib/* lib/
-          sed -i '/<application/i <uses-permission android:name="android.permission.INTERNET"/>\n<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>\n<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>\n<uses-permission android:name="android.permission.CAMERA"/>' android/app/src/main/AndroidManifest.xml
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          sed -i '/<application/i \    <uses-permission android:name="android.permission.INTERNET"/>\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>\n    <uses-permission android:name="android.permission.CAMERA"/>' $MANIFEST
+
+      - name: Get Flutter dependencies
+        run: flutter pub get
 
       - name: Build Release APK
-        run: |
-          flutter pub get
-          flutter build apk --release
+        run: flutter build apk --release
 
-      - name: Upload APK
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: abshirou-app-release
+          name: abshirou-release-apk
           path: build/app/outputs/flutter-apk/app-release.apk
