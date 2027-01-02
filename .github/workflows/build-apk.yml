@@ -22,9 +22,16 @@ jobs:
         with:
           channel: 'stable'
 
-      - name: Create Android Project & Permissions
+      - name: Prepare Clean Flutter App
         run: |
+          mkdir -p /tmp/app_src
+          cp pubspec.yaml /tmp/app_src/
+          cp -r lib /tmp/app_src/
+          rm -rf *
           flutter create --platforms=android --org=com.faradoramastech.abshirou .
+          cp /tmp/app_src/pubspec.yaml .
+          rm -rf lib/*
+          cp -r /tmp/app_src/lib/* lib/
           sed -i '/<application/i <uses-permission android:name="android.permission.INTERNET"/>\n<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>\n<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>\n<uses-permission android:name="android.permission.CAMERA"/>' android/app/src/main/AndroidManifest.xml
 
       - name: Build Release APK
@@ -37,4 +44,3 @@ jobs:
         with:
           name: abshirou-app-release
           path: build/app/outputs/flutter-apk/app-release.apk
-
